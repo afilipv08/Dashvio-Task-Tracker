@@ -5,7 +5,7 @@ import base64
 root = Path(__file__).parent
 src = root / "src"
 css = (src / "styles.css").read_text() + (src / "themes.css").read_text() + (src / "shell.css").read_text() + (src / "mobile.css").read_text()
-js = "\n".join((src / f).read_text() for f in ["core.js", "ui.js", "coltable.js", "csvio.js", "i18n_data.js", "i18n_brand.js", "i18n_tasks2.js", "i18n.js", "themes.js", "shell.js", "mobile.js", "views1.js", "views2.js", "views3.js", "tour.js"])
+js = "\n".join((src / f).read_text() for f in ["core.js", "ui.js", "coltable.js", "csvio.js", "i18n_data.js", "i18n_brand.js", "i18n_tasks2.js", "i18n.js", "themes.js", "shell.js", "mobile.js", "checklist.js", "views1.js", "views2.js", "views3.js", "tour.js"])
 def b64(p, mime):
     return f"data:{mime};base64," + base64.b64encode((root / "assets" / p).read_bytes()).decode()
 logo_src = b64("logo.png", "image/png")

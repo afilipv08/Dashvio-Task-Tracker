@@ -1,6 +1,17 @@
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
+  ['Move to', 'Verschieben nach', 'Déplacer vers', 'Mover a', 'Sposta in', 'Mută în'],
+  ['Checklist', 'Checkliste', 'Liste de contrôle', 'Lista de control', 'Lista di controllo', 'Listă de verificare'],
+  ['Paste a list — one action per line', 'Liste einfügen – eine Aktion pro Zeile', 'Collez une liste — une action par ligne', 'Pega una lista: una acción por línea', 'Incolla un elenco: un’azione per riga', 'Lipește o listă — o acțiune pe rând'],
+  ['Add steps', 'Schritte hinzufügen', 'Ajouter les étapes', 'Añadir pasos', 'Aggiungi passaggi', 'Adaugă pașii'],
+  ['Swimlanes', 'Swimlanes', 'Couloirs', 'Carriles', 'Corsie', 'Culoare'],
+  ['Expand all', 'Alle ausklappen', 'Tout déplier', 'Expandir todo', 'Espandi tutto', 'Extinde tot'],
+  ['Collapse all', 'Alle einklappen', 'Tout replier', 'Contraer todo', 'Comprimi tutto', 'Restrânge tot'],
+  ['Expand', 'Ausklappen', 'Déplier', 'Expandir', 'Espandi', 'Extinde'],
+  ['Collapse', 'Einklappen', 'Replier', 'Contraer', 'Comprimi', 'Restrânge'],
+  ['Earlier', 'Früher', 'Avant', 'Antes', 'Prima', 'Înapoi'],
+  ['Later', 'Später', 'Après', 'Después', 'Dopo', 'Înainte'],
   ['Home', 'Start', 'Accueil', 'Inicio', 'Home', 'Acasă'],
   ['Menu', 'Menü', 'Menu', 'Menú', 'Menu', 'Meniu'],
   ['Category', 'Kategorie', 'Catégorie', 'Categoría', 'Categoria', 'Categorie'],

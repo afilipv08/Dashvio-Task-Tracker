@@ -526,7 +526,23 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
 .drag-ghost{position:fixed;left:0;top:0;z-index:500;pointer-events:none;opacity:.92;box-shadow:var(--shadow);margin:0}
 .dnd-src{opacity:.35}
 .dnd-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.g-bar{touch-action:none}
+.g-bar{touch-action:auto}
+.kcard .move{display:none}
+.kcol h4{cursor:pointer}
+.kcol h4 .fold{border:0;background:none;padding:0;display:grid;place-items:center;width:24px;height:24px;color:var(--muted);flex:none}
+.kcol h4 .sw{width:10px;height:10px;border-radius:50%;flex:none}
+.kcol h4 .add{margin-left:auto}
+@media (min-width:701px){.kcol.shut{padding:12px 8px}.kcol.shut h4{flex-direction:column}.kcol.shut h4 .cn{writing-mode:vertical-rl}.kcol.shut .add{display:none}}
+.kb-tools{align-items:center}
+.lane{margin-bottom:16px}
+.lane-h{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line2);background:var(--panel);border-radius:11px;padding:9px 12px;margin-bottom:8px}
+.lane-h .n{background:var(--panel3);border-radius:99px;padding:0 9px;font-size:11px;color:var(--muted)}
+.ckl{display:flex;flex-direction:column;gap:6px;cursor:default}
+.ckl-h{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font-size:12px;font-weight:700;color:var(--muted)}
+.ckl-r{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.ckl-r span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ckl-r.done span,.ckl-r.done .in{text-decoration:line-through;color:var(--muted)}
+.ckl .btn{align-self:flex-start}
 
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){
   .m-only{display:block}
@@ -601,9 +617,14 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .mx{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .mx>div:not(.quad){display:none}
 
-  .kb{grid-auto-columns:84vw;scroll-snap-type:x proximity}
-  .kcol{scroll-snap-align:start}
-  .dnd-on .kb{scroll-snap-type:none}
+  /* columns stack, so every column header fits on a small screen */
+  .kb{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important;overflow:visible;gap:8px}
+  .kcol{min-height:0;padding:10px}
+  .kcol h4{min-height:36px}
+  .kcard .move{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700}
+  .kcard .move .sel{flex:1}
+  .ckl-h,.ckl-r{min-height:34px}
+  .kb-tools>.up{flex-basis:100%}
 
   .gantt{max-height:65vh}
   .g-left{width:150px!important}
@@ -614,6 +635,16 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .card-h{flex-wrap:wrap;gap:8px}
   .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fgrid>.fld{min-width:0}
+}
+@media (max-width:380px){
+  /* small 4-inch screens */
+  .mini,.mini .hd,.mini .g,.mini>div{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;min-width:0}
+  .mini button{min-width:0;padding-left:0;padding-right:0}
+  .grid>*{min-width:0}
+  .top{gap:6px 4px}
+  .top .ico-btn,.top .ico-btn.lang-btn,.top .user-btn,.top>.search{min-width:0;width:36px;height:38px}
+  .top .user-btn{width:auto}
+  .page{padding-left:10px;padding-right:10px}
 }
 
 </style>
@@ -1160,10 +1191,12 @@ function taskForm(item, def) {
   const dueIn = inputEl('date', t.due, v => { t.due = v; if (v && t.start && v < t.start) { t.start = v; startIn.value = v; toast('Start date moved to match the due date'); } });
   const catSel = selectEl(S().categories.map(c => c.n), t.category || '', v => { t.category = v; catDot.style.background = categoryColor(v) || 'transparent'; }, 'sel', '—');
   const catDot = h('i', { style: { width: '10px', height: '10px', borderRadius: '50%', background: categoryColor(t.category) || 'transparent', flex: 'none' } });
+  const steps = checklistEditor(t);
   const body = [
     h('label', { class: 'row', style: { cursor: 'pointer' } }, checkEl(t.done, v => { t.done = v; }), h('b', null, 'Task completed')),
     field('Task name', inputEl('text', t.name, v => t.name = v.trim(), 'in', 'input')),
     field('Description', Object.assign(h('textarea', { class: 'ta', oninput: e => t.desc = e.target.value }), { value: t.desc })),
+    field('Checklist', steps),
     h('div', { class: 'fgrid' },
       field('Category', h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, catDot, catSel)),
       field('Parent task', selectEl(parentOpts, t.parent || '', v => t.parent = v, 'sel', '— none —')),
@@ -1184,6 +1217,7 @@ function taskForm(item, def) {
     field('Notes', Object.assign(h('textarea', { class: 'ta', oninput: e => t.notes = e.target.value }), { value: t.notes }))
   ];
   const save = () => {
+    steps._flush();
     if (!t.name) return toast('Please enter a task name');
     if (t.start && t.due && t.due < t.start) return toast('Due date must be on/after the start date');
     mutate(db => {
@@ -1258,7 +1292,7 @@ function taskRow(i, o = {}) {
 }
 function listOrEmpty(list, make, msg = 'Nothing here') { return list.length ? h('div', { class: 'tl' }, list.map(make)) : h('div', { class: 'empty' }, msg); }
 function makeDraggable(el, payload) {
-  el.draggable = true;
+  el.draggable = !matchMedia('(pointer:coarse)').matches;
   el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', payload); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
   el.addEventListener('dragend', () => el.classList.remove('dragging'));
   touchDrag(el, payload);
@@ -2113,6 +2147,17 @@ I18N_PATS.push(
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
+  ['Move to', 'Verschieben nach', 'Déplacer vers', 'Mover a', 'Sposta in', 'Mută în'],
+  ['Checklist', 'Checkliste', 'Liste de contrôle', 'Lista de control', 'Lista di controllo', 'Listă de verificare'],
+  ['Paste a list — one action per line', 'Liste einfügen – eine Aktion pro Zeile', 'Collez une liste — une action par ligne', 'Pega una lista: una acción por línea', 'Incolla un elenco: un’azione per riga', 'Lipește o listă — o acțiune pe rând'],
+  ['Add steps', 'Schritte hinzufügen', 'Ajouter les étapes', 'Añadir pasos', 'Aggiungi passaggi', 'Adaugă pașii'],
+  ['Swimlanes', 'Swimlanes', 'Couloirs', 'Carriles', 'Corsie', 'Culoare'],
+  ['Expand all', 'Alle ausklappen', 'Tout déplier', 'Expandir todo', 'Espandi tutto', 'Extinde tot'],
+  ['Collapse all', 'Alle einklappen', 'Tout replier', 'Contraer todo', 'Comprimi tutto', 'Restrânge tot'],
+  ['Expand', 'Ausklappen', 'Déplier', 'Expandir', 'Espandi', 'Extinde'],
+  ['Collapse', 'Einklappen', 'Replier', 'Contraer', 'Comprimi', 'Restrânge'],
+  ['Earlier', 'Früher', 'Avant', 'Antes', 'Prima', 'Înapoi'],
+  ['Later', 'Später', 'Après', 'Después', 'Dopo', 'Înainte'],
   ['Home', 'Start', 'Accueil', 'Inicio', 'Home', 'Acasă'],
   ['Menu', 'Menü', 'Menu', 'Menú', 'Menu', 'Meniu'],
   ['Category', 'Kategorie', 'Catégorie', 'Categoría', 'Categoria', 'Categorie'],
@@ -2493,12 +2538,16 @@ function initPhone() {
 }
 
 /* ---- drag and drop with a finger: press and hold, then move ---- */
+let cancelDrag = null;   // one drag at a time; anything left over is cleared
+addEventListener('visibilitychange', () => cancelDrag?.());
+addEventListener('blur', () => cancelDrag?.());
+addEventListener('touchstart', () => cancelDrag?.(), { capture: true, passive: true });
 function touchDrag(el, payload) {
   el.classList.add('dnd-item');
   el.addEventListener('contextmenu', e => { if (el._touching) e.preventDefault(); });
   el.addEventListener('touchstart', e => {
     el.draggable = false; el._touching = true;
-    if (e.touches.length !== 1 || e.target.closest('input,select,textarea')) return;
+    if (e.touches.length !== 1 || e.target.closest('input,select,textarea,button,.ckl,.move')) return;
     const board = el.closest('.kb');
     const p0 = e.touches[0], x0 = p0.clientX, y0 = p0.clientY;
     let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0;
@@ -2527,14 +2576,57 @@ function touchDrag(el, payload) {
       ev.preventDefault(); ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`; over();
     };
     const end = ev => {
-      clearTimeout(timer); cancelAnimationFrame(loop);
+      clearTimeout(timer); cancelAnimationFrame(loop); if (cancelDrag === end) cancelDrag = null;
       el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
       if (!ghost) return;
       ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over');
       if (ev?.type === 'touchend') { ev.preventDefault(); if (zone) zone._drop(payload); }
     };
+    cancelDrag = end;
     el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
   }, { passive: true });
+}
+
+'use strict';
+/* ================= CHECKLISTS: paste a list, get one step per line ================= */
+function parseSteps(text) {
+  let lines = String(text || '').split(/\r?\n/);
+  if (lines.filter(l => l.trim()).length === 1) lines = lines.join('').split(/;|•/);   // one-line list: "a; b; c"
+  // strip bullets, numbering and [ ] / [x] boxes copied from emails, chats and notes
+  return lines.map(l => {
+    const s = l.trim().replace(/^(?:[-*•·◦▪–—]\s+|\d{1,3}[.)]\s+)/, '');
+    const box = s.match(/^(?:\[([ xX✓])?\]|([☐☑✅]))\s*/);
+    return { t: (box ? s.slice(box[0].length) : s).trim(), done: !!box && (/[xX✓]/.test(box[1] || '') || /[☑✅]/.test(box[2] || '')) };
+  }).filter(x => x.t).map(x => ({ id: uid(), t: x.t, done: x.done }));
+}
+const stepsDone = list => list.filter(s => s.done).length;
+
+/* editor used inside the task form; works on the draft copy, saved with the task */
+function checklistEditor(t) {
+  const box = h('div', { class: 'ckl' }), list = h('div', { class: 'ckl' }), count = h('span', { class: 'muted', style: { fontSize: '12px' } });
+  const paint = () => {
+    const steps = t.checklist || [];
+    count.textContent = steps.length ? `${stepsDone(steps)}/${steps.length}` : '';
+    list.replaceChildren(...steps.map(s => h('div', { class: 'ckl-r' + (s.done ? ' done' : '') },
+      checkEl(s.done, v => { s.done = v; paint(); }),
+      inputEl('text', s.t, v => { s.t = v.trim(); }, 'in', 'input'),
+      h('button', { class: 'ico', title: 'Delete', onclick: () => { t.checklist = t.checklist.filter(x => x !== s); paint(); } }, icon('x', 14)))));
+  };
+  const paste = h('textarea', { class: 'ta', rows: 3, placeholder: 'Paste a list — one action per line' });
+  const addSteps = () => { const n = parseSteps(paste.value); if (!n.length) return; t.checklist = [...(t.checklist || []), ...n]; paste.value = ''; paint(); };
+  box.append(count, list, paste, btn('Add steps', 'plus', addSteps, 'sm'));
+  paint();
+  box._flush = addSteps;   // text left in the box is not lost on Save
+  return box;
+}
+
+/* compact checklist shown on a Kanban card */
+function cardChecklist(i, open, onToggle) {
+  const steps = i.kind === 'variable' && i.ref.checklist;
+  if (!steps || !steps.length) return null;
+  return h('div', { class: 'ckl', onclick: e => e.stopPropagation() },
+    h('button', { class: 'ckl-h', onclick: onToggle }, icon(open ? 'down' : 'right', 14), h('span', null, 'Checklist'), h('b', null, `${stepsDone(steps)}/${steps.length}`)),
+    open && steps.map(s => h('label', { class: 'ckl-r' + (s.done ? ' done' : '') }, checkEl(s.done, v => mutate(() => { s.done = v; })), h('span', null, s.t))));
 }
 
 'use strict';
@@ -3071,30 +3163,74 @@ function moveToColumn(i, col) {
   else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } }, { toast: 'Moved to ' + col });
 }
 Views.kanban = () => {
-  const f = UI.kb, today = D.today(), board = h('div', { dataset: { keep: 'kb' }, class: 'kb' }), cnt = h('span', { class: 'muted' });
-  const run = () => {
-    let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
-    const li = applyFilters(src, f); cnt.textContent = li.length + ' cards';
-    board.replaceChildren(...S().kanban.map((col, k) => {
-      const cards = li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
-      const c = h('div', { class: 'kcol' }, h('h4', null, h('i', { style: { width: '10px', height: '10px', borderRadius: '50%', background: CHART_COLORS[k % CHART_COLORS.length] } }), col, h('span', { class: 'n' }, cards.length), h('button', { class: 'btn sm ghost', title: 'Add task here', onclick: () => newTask({ kanban: col }) }, icon('plus'))),
-        cards.map(i => {
-          const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
-            h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
-            h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
-            h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
-            h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')));
-          makeDraggable(k2, i.key); return k2;
-        }), !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
+  const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
+  f.cols ||= {}; f.lanes ||= {}; f.open_ck ||= {}; f.lane ||= '';
+  const laneOf = i => {
+    if (f.lane === 'project') { const p = S().projects.find(x => x.id === i.project); return p ? p.name : 'No project'; }
+    if (f.lane === 'category') return i.category || 'Uncategorized';
+    return i.person || 'Unassigned';
+  };
+  const card_ = i => {
+    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
+      h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+      h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
+      h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
+      h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
+      cardChecklist(i, f.open_ck[i.key], () => { f.open_ck[i.key] = !f.open_ck[i.key]; run(); }),
+      // phones: a plain menu is the dependable way to move a card
+      h('label', { class: 'move m-only', onclick: e => e.stopPropagation() }, h('span', null, 'Move to'), selectEl(S().kanban, i.kanban, v => moveToColumn(i, v))));
+    makeDraggable(k2, i.key); return k2;
+  };
+  const inCol = (li, col, k) => li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
+  // on a phone every column starts folded except the first one that has cards
+  const closedCols = li => {
+    const first = S().kanban.find((c, k) => inCol(li, c, k).length);
+    return S().kanban.map(c => f.cols[c] ?? (isPhone() && c !== first));
+  };
+  const boardFor = (li, closed) => h('div', { class: 'kb', dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+    S().kanban.map((col, k) => {
+      const cards = inCol(li, col, k), shut = closed[k];
+      const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
+        h('h4', { onclick: () => { f.cols[col] = !shut; run(); } },
+          h('button', { class: 'fold', title: shut ? 'Expand' : 'Collapse' }, icon(shut ? 'right' : 'down', 16)),
+          h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
+          h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
+        !shut && cards.map(card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
       makeDropZone(c, key => { const i = itemByKey(key); if (i && i.kanban !== col) moveToColumn(i, col); }); return c;
     }));
+  let shown = [], laneNames = [];
+  const run = () => {
+    const keep = new Map($$('.kb', board).map((e, k) => [k, e.scrollLeft]));
+    let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
+    const li = applyFilters(src, f); shown = li; cnt.textContent = li.length + ' cards';
+    const closed = closedCols(li);
+    if (!f.lane) { laneNames = []; board.replaceChildren(boardFor(li, closed)); }
+    else {
+      laneNames = [...new Set(li.map(laneOf))].sort((a, b) => a.localeCompare(b));
+      board.replaceChildren(...laneNames.map(name => {
+        const mine = li.filter(i => laneOf(i) === name), shut = f.lanes[f.lane + '|' + name];
+        return h('section', { class: 'lane' },
+          h('button', { class: 'lane-h', onclick: () => { f.lanes[f.lane + '|' + name] = !shut; run(); } }, icon(shut ? 'right' : 'down', 16), h('b', null, name), h('span', { class: 'n' }, mine.length)),
+          !shut && boardFor(mine, closed));
+      }));
+    }
+    $$('.kb', board).forEach((e, k) => { e.scrollLeft = keep.get(k) || 0; });
   };
+  const foldAll = shut => {
+    S().kanban.forEach(c => { f.cols[c] = shut; });
+    laneNames.forEach(n => { f.lanes[f.lane + '|' + n] = false; });
+    shown.forEach(i => { if (i.kind === 'variable' && i.ref.checklist?.length) f.open_ck[i.key] = !shut; });
+    run();
+  };
+  const viewTools = h('div', { class: 'row kb-tools', style: { marginBottom: '14px' } },
+    h('span', { class: 'up' }, 'Swimlanes'), selectEl([['', 'None'], ['project', 'Project'], ['category', 'Category'], ['person', 'Person']], f.lane, v => { f.lane = v; run(); }),
+    btn('Expand all', 'down', () => foldAll(false), 'sm'), btn('Collapse all', 'right', () => foldAll(true), 'sm'));
   const panelHost = h('div', { style: { display: f.open ? '' : 'none', marginBottom: '16px' } }); const drawPanel = () => panelHost.replaceChildren(card('Filters', null, h('div', null, filterPanel(f, run, { hide: ['kanban', 'type'] }), h('div', { style: { marginTop: '12px' } }, btn('Reset filters', 'undo', () => { resetFilter(f); drawPanel(); run(); }, 'sm')))));
   drawPanel(); run();
   return h('div', null,
     h('div', { class: 'row', style: { marginBottom: '16px' } }, btn('Filters', 'filter', () => { f.open = !f.open; panelHost.style.display = f.open ? '' : 'none'; }),
       h('label', { class: 'chip' + (f.recurring ? ' on' : ''), onclick: () => { f.recurring = !f.recurring; App.render(); } }, f.recurring ? '✓ ' : '', 'Include repetitive (±30 days)'), cnt, h('span', { class: 'sp' }), h('span', { class: 'muted hide-s' }, 'Drag cards between columns · moving to “' + lastKanban() + '” completes the task'), btn('Add a new task', 'plus', () => newTask(), 'pri')),
-    panelHost, board);
+    panelHost, viewTools, board);
 };
 
 'use strict';
@@ -3115,6 +3251,7 @@ Views.gantt = () => {
   const minS = dated.map(t => t.start).sort()[0], maxE = dated.map(t => t.due).sort().reverse()[0];
   let tStart = D.add(minS < today ? minS : today, -3), tEnd = D.add(maxE > today ? maxE : today, 7);
   if (D.diff(tEnd, tStart) < 30) tEnd = D.add(tStart, 30);
+  if (tEnd < D.addMonths(today, 6)) tEnd = D.addMonths(today, 6);   // always room to scroll ahead
   const n = D.diff(tEnd, tStart) + 1, W = n * px, X = d => D.diff(d, tStart) * px;
   const cols = [['Task', 250], ['Progress', 82], ['Start', 84], ['End', 84]].concat(u.params ? [['Days', 58], ['Work days', 76], ['Priority', 100], ['Person', 116], ['Status', 104], ['Days left', 76], ['WD left', 66], ['Delayed', 68]] : []);
   const LW = isPhone() ? 150 : cols.reduce((a, c) => a + c[1], 0);
@@ -3147,7 +3284,10 @@ Views.gantt = () => {
     const st = ganttStatus(t), col = GANTT_COLORS[st], prog = t.done ? 100 : +t.progress || 0;
     const bar = h('div', { class: 'g-bar', style: { '--c': col, left: X(t.start) + 'px', width: Math.max(px, (D.diff(t.due, t.start) + 1) * px) + 'px' } }, h('div', { class: 'f', style: { width: prog + '%' } }), h('span', null, px >= 16 ? prog + '%' : ''), h('i', { class: 'rz l' }), h('i', { class: 'rz r' }));
     tipBind(bar, () => `<b>${esc(t.name)}</b><br>${D.fmt(t.start)} → ${D.fmt(t.due)}<br>${st} · ${prog}%${t.person ? '<br>' + esc(t.person) : ''}`);
+    let finger = false;
+    bar.addEventListener('click', () => { if (finger) taskForm(itemByKey('v:' + t.id)); });
     bar.addEventListener('pointerdown', e => {
+      finger = e.pointerType === 'touch'; if (finger) return;   // a swipe scrolls the timeline, a tap opens the task
       e.preventDefault(); const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', x0 = e.clientX, s0 = t.start, d0 = t.due; let dd = 0, moved = false;
       const mv = ev => { dd = Math.round((ev.clientX - x0) / px); if (Math.abs(ev.clientX - x0) > 4) moved = true; let s = s0, d = d0; if (mode === 'm') { s = D.add(s0, dd); d = D.add(d0, dd); } else if (mode === 'l') { s = D.add(s0, dd); if (s > d0) s = d0; } else { d = D.add(d0, dd); if (d < s0) d = s0; } bar.style.left = X(s) + 'px'; bar.style.width = (D.diff(d, s) + 1) * px + 'px'; bar._s = s; bar._d = d; $('#tip').style.opacity = 0; };
       const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); if (!moved) return taskForm(itemByKey('v:' + t.id)); if (bar._s) mutate(() => { t.start = bar._s; t.due = bar._d; }, { toast: 'Dates updated · ' + D.short(bar._s) + ' → ' + D.short(bar._d) }); };
@@ -3199,7 +3339,9 @@ Views.gantt = () => {
   const legend = card('Status list', null, h('div', { class: 'row', style: { gap: '18px' } },
     [['Completed', 'Progress is 100% or task is checked'], ['In Progress', 'Progress below 100%'], ['Not Started', 'Start date is in the future'], ['Delayed', 'Task is overdue'], ['On Hold', 'Priority set to On Hold'], ['Pending', 'Date range is blank']].map(([s, c]) => h('div', { class: 'row', style: { gap: '8px' }, title: c }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: GANTT_COLORS[s] } }), h('span', { style: { fontSize: '12.5px' } }, s), h('span', { class: 'dim hide-s', style: { fontSize: '11px' } }, c))),
     h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: 'rgba(176,124,255,.5)' } }), 'Holiday'), h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: 'rgba(255,255,255,.12)' } }), 'Day off'), h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '3px', height: '14px', background: 'var(--accent)' } }), 'Today')));
-  return h('div', null, head, info, h('div', { style: { height: '16px' } }), gantt, h('div', { class: 'muted', style: { fontSize: '12px', margin: '10px 2px 16px' } }, 'Drag a bar to shift dates · drag its edges to resize · click it to edit · click a phase to collapse'), legend);
+  const jump = n => gantt.scrollBy({ left: n * 30 * px, behavior: 'smooth' });
+  const jumps = h('div', { class: 'row', style: { marginBottom: '10px' } }, btn('Earlier', 'left', () => jump(-1), 'sm'), btn('Today', null, () => gantt.scrollTo({ left: Math.max(0, X(today) - (isPhone() ? 40 : 200)), behavior: 'smooth' }), 'sm'), btn('Later', 'right', () => jump(1), 'sm'));
+  return h('div', null, head, info, h('div', { style: { height: '16px' } }), jumps, gantt, h('div', { class: 'muted', style: { fontSize: '12px', margin: '10px 2px 16px' } }, 'Drag a bar to shift dates · drag its edges to resize · click it to edit · click a phase to collapse'), legend);
 };
 
 /* ================= SETUP ================= */

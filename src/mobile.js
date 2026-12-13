@@ -51,12 +51,16 @@ function initPhone() {
 }
 
 /* ---- drag and drop with a finger: press and hold, then move ---- */
+let cancelDrag = null;   // one drag at a time; anything left over is cleared
+addEventListener('visibilitychange', () => cancelDrag?.());
+addEventListener('blur', () => cancelDrag?.());
+addEventListener('touchstart', () => cancelDrag?.(), { capture: true, passive: true });
 function touchDrag(el, payload) {
   el.classList.add('dnd-item');
   el.addEventListener('contextmenu', e => { if (el._touching) e.preventDefault(); });
   el.addEventListener('touchstart', e => {
     el.draggable = false; el._touching = true;
-    if (e.touches.length !== 1 || e.target.closest('input,select,textarea')) return;
+    if (e.touches.length !== 1 || e.target.closest('input,select,textarea,button,.ckl,.move')) return;
     const board = el.closest('.kb');
     const p0 = e.touches[0], x0 = p0.clientX, y0 = p0.clientY;
     let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0;
@@ -85,12 +89,13 @@ function touchDrag(el, payload) {
       ev.preventDefault(); ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`; over();
     };
     const end = ev => {
-      clearTimeout(timer); cancelAnimationFrame(loop);
+      clearTimeout(timer); cancelAnimationFrame(loop); if (cancelDrag === end) cancelDrag = null;
       el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
       if (!ghost) return;
       ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over');
       if (ev?.type === 'touchend') { ev.preventDefault(); if (zone) zone._drop(payload); }
     };
+    cancelDrag = end;
     el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
   }, { passive: true });
 }

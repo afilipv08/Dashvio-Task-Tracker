@@ -351,28 +351,72 @@ function moveToColumn(i, col) {
   else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } }, { toast: 'Moved to ' + col });
 }
 Views.kanban = () => {
-  const f = UI.kb, today = D.today(), board = h('div', { dataset: { keep: 'kb' }, class: 'kb' }), cnt = h('span', { class: 'muted' });
-  const run = () => {
-    let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
-    const li = applyFilters(src, f); cnt.textContent = li.length + ' cards';
-    board.replaceChildren(...S().kanban.map((col, k) => {
-      const cards = li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
-      const c = h('div', { class: 'kcol' }, h('h4', null, h('i', { style: { width: '10px', height: '10px', borderRadius: '50%', background: CHART_COLORS[k % CHART_COLORS.length] } }), col, h('span', { class: 'n' }, cards.length), h('button', { class: 'btn sm ghost', title: 'Add task here', onclick: () => newTask({ kanban: col }) }, icon('plus'))),
-        cards.map(i => {
-          const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
-            h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
-            h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
-            h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
-            h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')));
-          makeDraggable(k2, i.key); return k2;
-        }), !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
+  const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
+  f.cols ||= {}; f.lanes ||= {}; f.open_ck ||= {}; f.lane ||= '';
+  const laneOf = i => {
+    if (f.lane === 'project') { const p = S().projects.find(x => x.id === i.project); return p ? p.name : 'No project'; }
+    if (f.lane === 'category') return i.category || 'Uncategorized';
+    return i.person || 'Unassigned';
+  };
+  const card_ = i => {
+    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
+      h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+      h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
+      h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
+      h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
+      cardChecklist(i, f.open_ck[i.key], () => { f.open_ck[i.key] = !f.open_ck[i.key]; run(); }),
+      // phones: a plain menu is the dependable way to move a card
+      h('label', { class: 'move m-only', onclick: e => e.stopPropagation() }, h('span', null, 'Move to'), selectEl(S().kanban, i.kanban, v => moveToColumn(i, v))));
+    makeDraggable(k2, i.key); return k2;
+  };
+  const inCol = (li, col, k) => li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
+  // on a phone every column starts folded except the first one that has cards
+  const closedCols = li => {
+    const first = S().kanban.find((c, k) => inCol(li, c, k).length);
+    return S().kanban.map(c => f.cols[c] ?? (isPhone() && c !== first));
+  };
+  const boardFor = (li, closed) => h('div', { class: 'kb', dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+    S().kanban.map((col, k) => {
+      const cards = inCol(li, col, k), shut = closed[k];
+      const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
+        h('h4', { onclick: () => { f.cols[col] = !shut; run(); } },
+          h('button', { class: 'fold', title: shut ? 'Expand' : 'Collapse' }, icon(shut ? 'right' : 'down', 16)),
+          h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
+          h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
+        !shut && cards.map(card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
       makeDropZone(c, key => { const i = itemByKey(key); if (i && i.kanban !== col) moveToColumn(i, col); }); return c;
     }));
+  let shown = [], laneNames = [];
+  const run = () => {
+    const keep = new Map($$('.kb', board).map((e, k) => [k, e.scrollLeft]));
+    let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
+    const li = applyFilters(src, f); shown = li; cnt.textContent = li.length + ' cards';
+    const closed = closedCols(li);
+    if (!f.lane) { laneNames = []; board.replaceChildren(boardFor(li, closed)); }
+    else {
+      laneNames = [...new Set(li.map(laneOf))].sort((a, b) => a.localeCompare(b));
+      board.replaceChildren(...laneNames.map(name => {
+        const mine = li.filter(i => laneOf(i) === name), shut = f.lanes[f.lane + '|' + name];
+        return h('section', { class: 'lane' },
+          h('button', { class: 'lane-h', onclick: () => { f.lanes[f.lane + '|' + name] = !shut; run(); } }, icon(shut ? 'right' : 'down', 16), h('b', null, name), h('span', { class: 'n' }, mine.length)),
+          !shut && boardFor(mine, closed));
+      }));
+    }
+    $$('.kb', board).forEach((e, k) => { e.scrollLeft = keep.get(k) || 0; });
   };
+  const foldAll = shut => {
+    S().kanban.forEach(c => { f.cols[c] = shut; });
+    laneNames.forEach(n => { f.lanes[f.lane + '|' + n] = false; });
+    shown.forEach(i => { if (i.kind === 'variable' && i.ref.checklist?.length) f.open_ck[i.key] = !shut; });
+    run();
+  };
+  const viewTools = h('div', { class: 'row kb-tools', style: { marginBottom: '14px' } },
+    h('span', { class: 'up' }, 'Swimlanes'), selectEl([['', 'None'], ['project', 'Project'], ['category', 'Category'], ['person', 'Person']], f.lane, v => { f.lane = v; run(); }),
+    btn('Expand all', 'down', () => foldAll(false), 'sm'), btn('Collapse all', 'right', () => foldAll(true), 'sm'));
   const panelHost = h('div', { style: { display: f.open ? '' : 'none', marginBottom: '16px' } }); const drawPanel = () => panelHost.replaceChildren(card('Filters', null, h('div', null, filterPanel(f, run, { hide: ['kanban', 'type'] }), h('div', { style: { marginTop: '12px' } }, btn('Reset filters', 'undo', () => { resetFilter(f); drawPanel(); run(); }, 'sm')))));
   drawPanel(); run();
   return h('div', null,
     h('div', { class: 'row', style: { marginBottom: '16px' } }, btn('Filters', 'filter', () => { f.open = !f.open; panelHost.style.display = f.open ? '' : 'none'; }),
       h('label', { class: 'chip' + (f.recurring ? ' on' : ''), onclick: () => { f.recurring = !f.recurring; App.render(); } }, f.recurring ? '✓ ' : '', 'Include repetitive (±30 days)'), cnt, h('span', { class: 'sp' }), h('span', { class: 'muted hide-s' }, 'Drag cards between columns · moving to “' + lastKanban() + '” completes the task'), btn('Add a new task', 'plus', () => newTask(), 'pri')),
-    panelHost, board);
+    panelHost, viewTools, board);
 };

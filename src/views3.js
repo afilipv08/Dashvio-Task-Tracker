@@ -16,6 +16,7 @@ Views.gantt = () => {
   const minS = dated.map(t => t.start).sort()[0], maxE = dated.map(t => t.due).sort().reverse()[0];
   let tStart = D.add(minS < today ? minS : today, -3), tEnd = D.add(maxE > today ? maxE : today, 7);
   if (D.diff(tEnd, tStart) < 30) tEnd = D.add(tStart, 30);
+  if (tEnd < D.addMonths(today, 6)) tEnd = D.addMonths(today, 6);   // always room to scroll ahead
   const n = D.diff(tEnd, tStart) + 1, W = n * px, X = d => D.diff(d, tStart) * px;
   const cols = [['Task', 250], ['Progress', 82], ['Start', 84], ['End', 84]].concat(u.params ? [['Days', 58], ['Work days', 76], ['Priority', 100], ['Person', 116], ['Status', 104], ['Days left', 76], ['WD left', 66], ['Delayed', 68]] : []);
   const LW = isPhone() ? 150 : cols.reduce((a, c) => a + c[1], 0);
@@ -48,7 +49,10 @@ Views.gantt = () => {
     const st = ganttStatus(t), col = GANTT_COLORS[st], prog = t.done ? 100 : +t.progress || 0;
     const bar = h('div', { class: 'g-bar', style: { '--c': col, left: X(t.start) + 'px', width: Math.max(px, (D.diff(t.due, t.start) + 1) * px) + 'px' } }, h('div', { class: 'f', style: { width: prog + '%' } }), h('span', null, px >= 16 ? prog + '%' : ''), h('i', { class: 'rz l' }), h('i', { class: 'rz r' }));
     tipBind(bar, () => `<b>${esc(t.name)}</b><br>${D.fmt(t.start)} → ${D.fmt(t.due)}<br>${st} · ${prog}%${t.person ? '<br>' + esc(t.person) : ''}`);
+    let finger = false;
+    bar.addEventListener('click', () => { if (finger) taskForm(itemByKey('v:' + t.id)); });
     bar.addEventListener('pointerdown', e => {
+      finger = e.pointerType === 'touch'; if (finger) return;   // a swipe scrolls the timeline, a tap opens the task
       e.preventDefault(); const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', x0 = e.clientX, s0 = t.start, d0 = t.due; let dd = 0, moved = false;
       const mv = ev => { dd = Math.round((ev.clientX - x0) / px); if (Math.abs(ev.clientX - x0) > 4) moved = true; let s = s0, d = d0; if (mode === 'm') { s = D.add(s0, dd); d = D.add(d0, dd); } else if (mode === 'l') { s = D.add(s0, dd); if (s > d0) s = d0; } else { d = D.add(d0, dd); if (d < s0) d = s0; } bar.style.left = X(s) + 'px'; bar.style.width = (D.diff(d, s) + 1) * px + 'px'; bar._s = s; bar._d = d; $('#tip').style.opacity = 0; };
       const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); if (!moved) return taskForm(itemByKey('v:' + t.id)); if (bar._s) mutate(() => { t.start = bar._s; t.due = bar._d; }, { toast: 'Dates updated · ' + D.short(bar._s) + ' → ' + D.short(bar._d) }); };
@@ -100,7 +104,9 @@ Views.gantt = () => {
   const legend = card('Status list', null, h('div', { class: 'row', style: { gap: '18px' } },
     [['Completed', 'Progress is 100% or task is checked'], ['In Progress', 'Progress below 100%'], ['Not Started', 'Start date is in the future'], ['Delayed', 'Task is overdue'], ['On Hold', 'Priority set to On Hold'], ['Pending', 'Date range is blank']].map(([s, c]) => h('div', { class: 'row', style: { gap: '8px' }, title: c }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: GANTT_COLORS[s] } }), h('span', { style: { fontSize: '12.5px' } }, s), h('span', { class: 'dim hide-s', style: { fontSize: '11px' } }, c))),
     h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: 'rgba(176,124,255,.5)' } }), 'Holiday'), h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '12px', height: '12px', borderRadius: '4px', background: 'rgba(255,255,255,.12)' } }), 'Day off'), h('div', { class: 'row', style: { gap: '8px' } }, h('i', { style: { width: '3px', height: '14px', background: 'var(--accent)' } }), 'Today')));
-  return h('div', null, head, info, h('div', { style: { height: '16px' } }), gantt, h('div', { class: 'muted', style: { fontSize: '12px', margin: '10px 2px 16px' } }, 'Drag a bar to shift dates · drag its edges to resize · click it to edit · click a phase to collapse'), legend);
+  const jump = n => gantt.scrollBy({ left: n * 30 * px, behavior: 'smooth' });
+  const jumps = h('div', { class: 'row', style: { marginBottom: '10px' } }, btn('Earlier', 'left', () => jump(-1), 'sm'), btn('Today', null, () => gantt.scrollTo({ left: Math.max(0, X(today) - (isPhone() ? 40 : 200)), behavior: 'smooth' }), 'sm'), btn('Later', 'right', () => jump(1), 'sm'));
+  return h('div', null, head, info, h('div', { style: { height: '16px' } }), jumps, gantt, h('div', { class: 'muted', style: { fontSize: '12px', margin: '10px 2px 16px' } }, 'Drag a bar to shift dates · drag its edges to resize · click it to edit · click a phase to collapse'), legend);
 };
 
 /* ================= SETUP ================= */

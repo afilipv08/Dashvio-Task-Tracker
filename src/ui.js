@@ -169,10 +169,12 @@ function taskForm(item, def) {
   const dueIn = inputEl('date', t.due, v => { t.due = v; if (v && t.start && v < t.start) { t.start = v; startIn.value = v; toast('Start date moved to match the due date'); } });
   const catSel = selectEl(S().categories.map(c => c.n), t.category || '', v => { t.category = v; catDot.style.background = categoryColor(v) || 'transparent'; }, 'sel', '—');
   const catDot = h('i', { style: { width: '10px', height: '10px', borderRadius: '50%', background: categoryColor(t.category) || 'transparent', flex: 'none' } });
+  const steps = checklistEditor(t);
   const body = [
     h('label', { class: 'row', style: { cursor: 'pointer' } }, checkEl(t.done, v => { t.done = v; }), h('b', null, 'Task completed')),
     field('Task name', inputEl('text', t.name, v => t.name = v.trim(), 'in', 'input')),
     field('Description', Object.assign(h('textarea', { class: 'ta', oninput: e => t.desc = e.target.value }), { value: t.desc })),
+    field('Checklist', steps),
     h('div', { class: 'fgrid' },
       field('Category', h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, catDot, catSel)),
       field('Parent task', selectEl(parentOpts, t.parent || '', v => t.parent = v, 'sel', '— none —')),
@@ -193,6 +195,7 @@ function taskForm(item, def) {
     field('Notes', Object.assign(h('textarea', { class: 'ta', oninput: e => t.notes = e.target.value }), { value: t.notes }))
   ];
   const save = () => {
+    steps._flush();
     if (!t.name) return toast('Please enter a task name');
     if (t.start && t.due && t.due < t.start) return toast('Due date must be on/after the start date');
     mutate(db => {
@@ -267,7 +270,7 @@ function taskRow(i, o = {}) {
 }
 function listOrEmpty(list, make, msg = 'Nothing here') { return list.length ? h('div', { class: 'tl' }, list.map(make)) : h('div', { class: 'empty' }, msg); }
 function makeDraggable(el, payload) {
-  el.draggable = true;
+  el.draggable = !matchMedia('(pointer:coarse)').matches;
   el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', payload); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
   el.addEventListener('dragend', () => el.classList.remove('dragging'));
   touchDrag(el, payload);
