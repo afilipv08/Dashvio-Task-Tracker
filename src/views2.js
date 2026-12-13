@@ -203,6 +203,7 @@ Views.variable = () => {
     field('Category', selectEl(catOpts(), u.category, v => { u.category = v; u.page = 0; drawTable(); }, 'sel', 'All')),
     field('Group by', selectEl(GROUPS, u.group, v => set('group', v))),
     field('Color tasks by', selectEl([['priority', 'Priority'], ['category', 'Category']], S().colorBy, v => mutate(() => { S().colorBy = v; }))),
+    h('div', { class: 'fld m-only' }, h('label', null, 'Sort by'), selectEl(VT_COLS.filter(c => c.sort).map(c => [c.sort, c.label]), u.sortBy, v => set('sortBy', v))),
     field('Highlight task', selectEl(DB.tasks.map(t => [t.id, t.name]), u.hl, v => { u.hl = v; App.render(); }, 'sel', '— none —'))),
     h('div', { class: 'tools' },
       h('label', { class: 'chip' + (u.hideDone ? ' on' : ''), onclick: () => { u.hideDone = !u.hideDone; App.render(); } }, u.hideDone ? '✓ ' : '', 'Hide completed'),

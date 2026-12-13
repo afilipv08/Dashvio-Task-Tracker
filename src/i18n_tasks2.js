@@ -1,6 +1,8 @@
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
+  ['Home', 'Start', 'Accueil', 'Inicio', 'Home', 'Acasă'],
+  ['Menu', 'Menü', 'Menu', 'Menú', 'Menu', 'Meniu'],
   ['Category', 'Kategorie', 'Catégorie', 'Categoría', 'Categoria', 'Categorie'],
   ['Task categories', 'Aufgabenkategorien', 'Catégories de tâches', 'Categorías de tareas', 'Categorie delle attività', 'Categorii de sarcini'],
   ['Color-code and group your tasks', 'Aufgaben farblich markieren und gruppieren', 'Codez vos tâches par couleur et regroupez-les', 'Colorea y agrupa tus tareas', 'Colora e raggruppa le attività', 'Colorează și grupează sarcinile'],

@@ -24,6 +24,7 @@ const ColT = {
   td(col, ...kids) {
     const td = h('td', { class: [col.cls, col.left != null ? 'stick' : '', col.last ? 'stick-r' : ''].filter(Boolean).join(' ') }, ...kids);
     if (col.left != null) td.style.left = col.left + 'px';
+    td.dataset.col = col.id;
     return td;
   },
   /* returns { colgroup, thead, width } — o: { sort:{by,dir}, onSort(key), redraw(), refit() } */

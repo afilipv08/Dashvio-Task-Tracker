@@ -18,7 +18,7 @@ Views.gantt = () => {
   if (D.diff(tEnd, tStart) < 30) tEnd = D.add(tStart, 30);
   const n = D.diff(tEnd, tStart) + 1, W = n * px, X = d => D.diff(d, tStart) * px;
   const cols = [['Task', 250], ['Progress', 82], ['Start', 84], ['End', 84]].concat(u.params ? [['Days', 58], ['Work days', 76], ['Priority', 100], ['Person', 116], ['Status', 104], ['Days left', 76], ['WD left', 66], ['Delayed', 68]] : []);
-  const LW = cols.reduce((a, c) => a + c[1], 0);
+  const LW = isPhone() ? 150 : cols.reduce((a, c) => a + c[1], 0);
   const cell = (w, ...k) => h('div', { class: 'g-c', style: { width: w + 'px' } }, ...k);
 
   // header
@@ -51,8 +51,9 @@ Views.gantt = () => {
     bar.addEventListener('pointerdown', e => {
       e.preventDefault(); const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', x0 = e.clientX, s0 = t.start, d0 = t.due; let dd = 0, moved = false;
       const mv = ev => { dd = Math.round((ev.clientX - x0) / px); if (Math.abs(ev.clientX - x0) > 4) moved = true; let s = s0, d = d0; if (mode === 'm') { s = D.add(s0, dd); d = D.add(d0, dd); } else if (mode === 'l') { s = D.add(s0, dd); if (s > d0) s = d0; } else { d = D.add(d0, dd); if (d < s0) d = s0; } bar.style.left = X(s) + 'px'; bar.style.width = (D.diff(d, s) + 1) * px + 'px'; bar._s = s; bar._d = d; $('#tip').style.opacity = 0; };
-      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return taskForm(itemByKey('v:' + t.id)); if (bar._s) mutate(() => { t.start = bar._s; t.due = bar._d; }, { toast: 'Dates updated · ' + D.short(bar._s) + ' → ' + D.short(bar._d) }); };
-      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); if (!moved) return taskForm(itemByKey('v:' + t.id)); if (bar._s) mutate(() => { t.start = bar._s; t.due = bar._d; }, { toast: 'Dates updated · ' + D.short(bar._s) + ' → ' + D.short(bar._d) }); };
+      const cancel = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); App.render(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', cancel);
     });
     return bar;
   };
@@ -89,7 +90,7 @@ Views.gantt = () => {
   for (let k = 0; k < n; k++) { const d = D.add(tStart, k), hol = isHoliday(d); if (hol || !S_.workdays.includes(D.dow(d))) inner.append(h('div', { class: 'g-bg ' + (hol ? 'hol' : 'off'), style: { left: LW + k * px + 'px', width: px + 'px', top: '52px' }, title: hol ? hol.desc : 'Day off' })); }
   inner.append(h('div', { class: 'g-today', style: { left: LW + X(today) + px / 2 - 1 + 'px', top: '26px' } }));
   const gantt = h('div', { class: 'gantt', dataset: { keep: 'gantt' } }, inner);
-  setTimeout(() => { if (!gantt._init && gantt.scrollLeft === 0) { gantt._init = 1; gantt.scrollLeft = Math.max(0, X(today) - 200); } }, 0);
+  setTimeout(() => { if (!gantt._init && gantt.scrollLeft === 0) { gantt._init = 1; gantt.scrollLeft = Math.max(0, X(today) - (isPhone() ? 40 : 200)); } }, 0);
 
   const pj0 = sel || { name: 'All projects', manager: '—', color: 'var(--accent)' };
   const [ps, pe] = ext(dated), overall = avgProg(tasks);
@@ -206,7 +207,7 @@ const App = {
       h('div', { style: { position: 'relative' } }, h('button', { class: 'ico-btn', title: 'Reminders', onclick: e => { e.stopPropagation(); langPop.classList.remove('on'); themePop.classList.remove('on'); this.bell(pop); }, html: svgIcon('bell') + '<span class="dot" id="bellDot"></span>' }), pop),
       btn('New task', 'plus', () => newTask(), 'pri hide-s'));
     addEventListener('hashchange', () => { this.cur = null; $('#side').classList.remove('on'); this.render(); });
-    addEventListener('click', e => { if (!e.target.closest('#bellPop')) pop.classList.remove('on'); if (!e.target.closest('#langPop') && !e.target.closest('#langBtn')) langPop.classList.remove('on'); if (!e.target.closest('#themePop') && !e.target.closest('#themeBtn')) themePop.classList.remove('on'); if (!e.target.closest('#side') && !e.target.closest('.burger')) $('#side').classList.remove('on'); });
+    addEventListener('click', e => { if (!e.target.closest('#bellPop')) pop.classList.remove('on'); if (!e.target.closest('#langPop') && !e.target.closest('#langBtn')) langPop.classList.remove('on'); if (!e.target.closest('#themePop') && !e.target.closest('#themeBtn')) themePop.classList.remove('on'); if (!e.target.closest('#side') && !e.target.closest('.burger') && !e.composedPath().some(n => n.id === 'tour')) $('#side').classList.remove('on'); });
     $('#back').addEventListener('click', () => { closeDrawer(); closePalette(); });
     addEventListener('keydown', e => {
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
@@ -215,7 +216,7 @@ const App = {
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
       else if (e.key.toLowerCase() === 'n' && !typing && !e.metaKey && !e.ctrlKey && !$('#drawer').classList.contains('on')) { e.preventDefault(); newTask(); }
     });
-    langBtnUpdate(); this.render(); I18N.apply(); I18N.observe(); Tour.maybeStart();
+    langBtnUpdate(); initPhone(); this.render(); I18N.apply(); I18N.observe(); Tour.maybeStart();
   },
   bell(pop) {
     const today = D.today(), od = items().filter(isOverdue).sort((a, b) => a.date < b.date ? -1 : 1), td = items().filter(i => i.date === today && !i.done);
