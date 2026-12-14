@@ -3,11 +3,11 @@
 function setDecision(i, dec) {
   const [im, ur] = flagsOf(dec);
   if (i.kind === 'variable') mutate(() => { i.ref.importance = im; i.ref.urgency = ur; }, { toast: 'Moved to ' + dec });
-  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; o.importance = im; o.urgency = ur; }, { toast: 'Moved to ' + dec });
+  else mutate(db => { place(db); const o = db.overrides[i.ovKey] ||= {}; o.importance = im; o.urgency = ur; }, { toast: 'Moved to ' + dec });
 }
 function setOverride(i, field, val, opts = { render: false }) {
   if (i.kind === 'variable') {
-    mutate(() => { const t = i.ref; if (field === 'date') t.due = val; else if (field === 'decision') { [t.importance, t.urgency] = flagsOf(val); } else t[field] = val; }, opts);
+    mutate(db => { place(db); const t = i.ref; if (field === 'date') t.due = val; else if (field === 'decision') { [t.importance, t.urgency] = flagsOf(val); } else t[field] = val; }, opts);
   } else mutate(db => {
     const r = i.ref, o = db.overrides[i.ovKey] ||= {};
     if (field === 'decision') { const [im, ur] = flagsOf(val); o.importance = im; o.urgency = ur; if (im === r.importance) delete o.importance; if (ur === r.urgency) delete o.urgency; }
@@ -345,10 +345,31 @@ Views.matrix = () => {
 };
 
 /* ================= KANBAN ================= */
-function moveToColumn(i, col) {
+/* Manual card order. It starts from the order the board shows (the chosen sort); choosing another sort puts the board back on that sort. */
+const kbSorted = () => applyFilters(items(), { sortBy: UI.kb.sortBy });
+function inOrder(list) {
+  if (!DB.kbOrder || DB.kbSort !== (UI.kb.sortBy || '')) return list;
+  const rank = new Map(DB.kbOrder.map((k, j) => [k, j]));
+  return [...list].sort((a, b) => (rank.get(a.key) ?? 1e9) - (rank.get(b.key) ?? 1e9));
+}
+/* place a card before another one (null = end of the column) */
+function placeCard(db, key, col, before) {
+  const all = inOrder(kbSorted()), peers = new Set(all.filter(i => i.kanban === col).map(i => i.key));
+  const keys = all.map(i => i.key).filter(k => k !== key);
+  let at = before ? keys.indexOf(before) : -1;
+  if (at < 0) at = keys.reduce((n, k, j) => peers.has(k) ? j + 1 : n, keys.length);
+  keys.splice(at, 0, key); db.kbOrder = keys; db.kbSort = UI.kb.sortBy || '';
+}
+function reorderCard(i, col, before) {
+  const now = inOrder(kbSorted()).filter(x => x.kanban === col).map(x => x.key);
+  if ((now[now.indexOf(i.key) + 1] || null) === before) return;   // dropped where it already is
+  mutate(db => placeCard(db, i.key, col, before), { toast: 'Order updated' });
+}
+function moveToColumn(i, col, before) {
+  const place = db => { if (before !== undefined) placeCard(db, i.key, col, before); };
   const last = lastKanban(), wasLast = i.kanban === last || i.done;
-  if (i.kind === 'variable') mutate(() => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } }, { toast: 'Moved to ' + col });
-  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } }, { toast: 'Moved to ' + col });
+  if (i.kind === 'variable') mutate(db => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } place(db); }, { toast: 'Moved to ' + col });
+  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } place(db); }, { toast: 'Moved to ' + col });
 }
 Views.kanban = () => {
   const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
@@ -358,9 +379,16 @@ Views.kanban = () => {
     if (f.lane === 'category') return i.category || 'Uncategorized';
     return i.person || 'Unassigned';
   };
+  // compact card for the all-columns view
+  const chip = i => {
+    const c = h('div', { class: 'kcard mini' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
+      h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), h('span', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name));
+    makeDraggable(c, i.key); return c;
+  };
+  const overview = () => isPhone() && f.view === 'all';
   const card_ = i => {
-    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
-      h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
+      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
       h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
       h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
       h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
@@ -369,26 +397,35 @@ Views.kanban = () => {
       h('label', { class: 'move m-only', onclick: e => e.stopPropagation() }, h('span', null, 'Move to'), selectEl(S().kanban, i.kanban, v => moveToColumn(i, v))));
     makeDraggable(k2, i.key); return k2;
   };
-  const inCol = (li, col, k) => li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
+  const inCol = (li, col, k) => inOrder(li).filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
   // on a phone every column starts folded except the first one that has cards
   const closedCols = li => {
     const first = S().kanban.find((c, k) => inCol(li, c, k).length);
-    return S().kanban.map(c => f.cols[c] ?? (isPhone() && c !== first));
+    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && c !== first));
   };
-  const boardFor = (li, closed) => h('div', { class: 'kb', dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : ''), dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
     S().kanban.map((col, k) => {
       const cards = inCol(li, col, k), shut = closed[k];
       const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
-        h('h4', { onclick: () => { f.cols[col] = !shut; run(); } },
+        h('h4', { onclick: () => { if (overview()) { f.view = ''; S().kanban.forEach(x => { f.cols[x] = x !== col; }); paintViews(); } else f.cols[col] = !shut; run(); } },
           h('button', { class: 'fold', title: shut ? 'Expand' : 'Collapse' }, icon(shut ? 'right' : 'down', 16)),
           h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
           h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
-        !shut && cards.map(card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
-      makeDropZone(c, key => { const i = itemByKey(key); if (i && i.kanban !== col) moveToColumn(i, col); }); return c;
+        !shut && cards.map(overview() ? chip : card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
+      makeDropZone(c, (key, y) => {
+        const i = itemByKey(key); if (!i) return;
+        const before = shut ? null : cardBefore(c, y, key)?.dataset.key || null;
+        if (i.kanban !== col) moveToColumn(i, col, before); else if (!shut) reorderCard(i, col, before);
+      }); return c;
     }));
   let shown = [], laneNames = [];
+  const viewBtns = h('div', { class: 'kb-views m-only' });
+  const paintViews = () => (viewBtns.dataset.view = f.view || '', viewBtns.replaceChildren(...[['', 'One by one'], ['all', 'All columns']].map(([v, l]) =>
+    h('button', { class: (f.view || '') === v ? 'on' : '', onclick: () => { f.view = v; paintViews(); run(); } }, l))));
+  paintViews();
   const run = () => {
     const keep = new Map($$('.kb', board).map((e, k) => [k, e.scrollLeft]));
+    const tiles = new Map($$('.kcol', board).map((e, k) => [k, e.scrollTop]));
     let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
     const li = applyFilters(src, f); shown = li; cnt.textContent = li.length + ' cards';
     const closed = closedCols(li);
@@ -403,6 +440,7 @@ Views.kanban = () => {
       }));
     }
     $$('.kb', board).forEach((e, k) => { e.scrollLeft = keep.get(k) || 0; });
+    $$('.kcol', board).forEach((e, k) => { e.scrollTop = tiles.get(k) || 0; });
   };
   const foldAll = shut => {
     S().kanban.forEach(c => { f.cols[c] = shut; });
@@ -418,5 +456,5 @@ Views.kanban = () => {
   return h('div', null,
     h('div', { class: 'row', style: { marginBottom: '16px' } }, btn('Filters', 'filter', () => { f.open = !f.open; panelHost.style.display = f.open ? '' : 'none'; }),
       h('label', { class: 'chip' + (f.recurring ? ' on' : ''), onclick: () => { f.recurring = !f.recurring; App.render(); } }, f.recurring ? '✓ ' : '', 'Include repetitive (±30 days)'), cnt, h('span', { class: 'sp' }), h('span', { class: 'muted hide-s' }, 'Drag cards between columns · moving to “' + lastKanban() + '” completes the task'), btn('Add a new task', 'plus', () => newTask(), 'pri')),
-    panelHost, viewTools, board);
+    panelHost, viewBtns, viewTools, board);
 };

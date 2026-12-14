@@ -50,52 +50,90 @@ function initPhone() {
   refresh();
 }
 
-/* ---- drag and drop with a finger: press and hold, then move ---- */
-let cancelDrag = null;   // one drag at a time; anything left over is cleared
-addEventListener('visibilitychange', () => cancelDrag?.());
-addEventListener('blur', () => cancelDrag?.());
-addEventListener('touchstart', () => cancelDrag?.(), { capture: true, passive: true });
+/* ---- drag and drop with a finger or pen (Pointer Events); the mouse keeps native HTML5 drag ---- */
+let activeDrag = null;   // one drag at a time
+// Must exist before a gesture starts, or iOS Safari scrolls the page and cancels the drag.
+document.addEventListener('touchmove', e => { if (activeDrag?.live) e.preventDefault(); }, { passive: false });
+addEventListener('visibilitychange', () => activeDrag?.end());
+addEventListener('blur', () => activeDrag?.end());
+
+/* which card the pointer is above, so a card can be placed at an exact position */
+function cardBefore(zone, y, key) {
+  return $$('.kcard[data-key]', zone).find(c => { const r = c.getBoundingClientRect(); return c.dataset.key !== key && y < r.top + r.height / 2; }) || null;
+}
+function markSlot(zone, y, key) {
+  clearSlot();
+  if (!zone) return;
+  const next = cardBefore(zone, y, key);
+  if (next) next.classList.add('ins-before');
+  else $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key).pop()?.classList.add('ins-after');
+}
+const clearSlot = () => $$('.ins-before,.ins-after').forEach(c => c.classList.remove('ins-before', 'ins-after'));
+function swallowClick() {   // the click that follows a drag must not open the card
+  const stop = e => { e.stopPropagation(); e.preventDefault(); };
+  addEventListener('click', stop, { capture: true, once: true });
+  setTimeout(() => removeEventListener('click', stop, { capture: true }), 350);
+}
+
 function touchDrag(el, payload) {
   el.classList.add('dnd-item');
-  el.addEventListener('contextmenu', e => { if (el._touching) e.preventDefault(); });
-  el.addEventListener('touchstart', e => {
-    el.draggable = false; el._touching = true;
-    if (e.touches.length !== 1 || e.target.closest('input,select,textarea,button,.ckl,.move')) return;
-    const board = el.closest('.kb');
-    const p0 = e.touches[0], x0 = p0.clientX, y0 = p0.clientY;
-    let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0;
+  el.addEventListener('contextmenu', e => { if (el._touch) e.preventDefault(); });
+  el.addEventListener('pointerdown', e => {
+    el._touch = e.pointerType !== 'mouse';
+    el.draggable = !el._touch && !matchMedia('(pointer:coarse)').matches;
+    const grip = e.target.closest('.grip');
+    if (!el._touch || !e.isPrimary || (!grip && e.target.closest('input,select,textarea,button,label,.ckl,.move'))) return;
+    activeDrag?.end();
+    const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, board = el.closest('.kb');
+    let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0, moved = false, timer = 0;
+    const me = { live: false };
     const over = () => {
       const z = document.elementFromPoint(x, y)?.closest('.dnd-zone') || null;
       if (z !== zone) { zone?.classList.remove('over'); zone = z; zone?.classList.add('over'); }
+      markSlot(zone, y, payload);
     };
     const scroll = () => {
       // keep scrolling while the finger rests near an edge
-      const sx = x < 36 ? -7 : x > innerWidth - 36 ? 7 : 0, sy = y < 130 ? -9 : y > innerHeight - 100 ? 9 : 0;
-      if (sx) board?.scrollBy({ left: sx, behavior: 'instant' });
-      if (sy) window.scrollBy({ top: sy, behavior: 'instant' });
-      if (sx || sy) over();
+      if (moved) {
+        const sx = x < 36 ? -7 : x > innerWidth - 36 ? 7 : 0, sy = y < 130 ? -9 : y > innerHeight - 100 ? 9 : 0;
+        if (sx) board?.scrollBy({ left: sx, behavior: 'instant' });
+        if (sy) window.scrollBy({ top: sy, behavior: 'instant' });
+        const tile = zone && zone.scrollHeight > zone.clientHeight + 4 ? zone.getBoundingClientRect() : null;
+        const st = tile ? (y > tile.bottom - 28 ? 5 : y < tile.top + 52 ? -5 : 0) : 0;
+        if (st) zone.scrollTop += st;
+        if (sx || sy || st) over();
+      }
       loop = requestAnimationFrame(scroll);
     };
-    const timer = setTimeout(() => {
-      const r = el.getBoundingClientRect(); dx = x - r.left; dy = y - r.top;
+    const start = () => {
+      clearTimeout(timer); me.live = true;
+      const r = el.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
       ghost = el.cloneNode(true); ghost.classList.add('drag-ghost'); ghost.style.width = r.width + 'px';
-      ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`;
+      ghost.style.transform = `translate(${x - dx}px,${y - dy}px) rotate(1.5deg)`;
       document.body.append(ghost); el.classList.add('dnd-src'); document.body.classList.add('dnd-on');
       navigator.vibrate?.(15); loop = requestAnimationFrame(scroll);
-    }, 350);
+    };
     const move = ev => {
-      const p = ev.touches[0]; x = p.clientX; y = p.clientY;
-      if (!ghost) { if (Math.hypot(x - x0, y - y0) > 8) end(); return; }
-      ev.preventDefault(); ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`; over();
+      if (ev.pointerId !== id) return;
+      x = ev.clientX; y = ev.clientY;
+      const far = Math.hypot(x - x0, y - y0);
+      if (!me.live) {
+        if (grip) { if (far > 4) start(); else return; }   // handle: drag at once
+        else { if (far > 10) me.end(); return; }            // card body: this is a scroll
+      }
+      if (far > 8) moved = true;
+      ghost.style.transform = `translate(${x - dx}px,${y - dy}px) rotate(1.5deg)`; over();
     };
-    const end = ev => {
-      clearTimeout(timer); cancelAnimationFrame(loop); if (cancelDrag === end) cancelDrag = null;
-      el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
-      if (!ghost) return;
-      ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over');
-      if (ev?.type === 'touchend') { ev.preventDefault(); if (zone) zone._drop(payload); }
+    const up = ev => { if (ev.pointerId === id) me.end(ev); };
+    me.end = ev => {
+      clearTimeout(timer); cancelAnimationFrame(loop); if (activeDrag === me) activeDrag = null;
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!me.live) return;
+      ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over'); clearSlot();
+      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y); }
     };
-    cancelDrag = end;
-    el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
-  }, { passive: true });
+    activeDrag = me;
+    if (!grip) timer = setTimeout(start, 250);   // press and hold anywhere on the card
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
 }

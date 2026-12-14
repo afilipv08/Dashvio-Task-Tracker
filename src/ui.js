@@ -272,14 +272,14 @@ function listOrEmpty(list, make, msg = 'Nothing here') { return list.length ? h(
 function makeDraggable(el, payload) {
   el.draggable = !matchMedia('(pointer:coarse)').matches;
   el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', payload); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
-  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  el.addEventListener('dragend', () => { el.classList.remove('dragging'); clearSlot(); });
   touchDrag(el, payload);
 }
 function makeDropZone(el, onDrop) {
   el.classList.add('dnd-zone'); el._drop = onDrop;
-  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
-  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
-  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); onDrop(e.dataTransfer.getData('text/plain')); });
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key); });
+  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) { el.classList.remove('over'); clearSlot(); } });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY); });
 }
 const itemByKey = k => items().find(i => i.key === k);
 

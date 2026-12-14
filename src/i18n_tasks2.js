@@ -1,6 +1,10 @@
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
+  ['One by one', 'Einzeln', 'Une par une', 'Una a una', 'Una alla volta', 'Pe rând'],
+  ['All columns', 'Alle Spalten', 'Toutes les colonnes', 'Todas las columnas', 'Tutte le colonne', 'Toate coloanele'],
+  ['Drag to move', 'Zum Verschieben ziehen', 'Glisser pour déplacer', 'Arrastra para mover', 'Trascina per spostare', 'Trage pentru a muta'],
+  ['Order updated', 'Reihenfolge geändert', 'Ordre mis à jour', 'Orden actualizado', 'Ordine aggiornato', 'Ordine actualizată'],
   ['Move to', 'Verschieben nach', 'Déplacer vers', 'Mover a', 'Sposta in', 'Mută în'],
   ['Checklist', 'Checkliste', 'Liste de contrôle', 'Lista de control', 'Lista di controllo', 'Listă de verificare'],
   ['Paste a list — one action per line', 'Liste einfügen – eine Aktion pro Zeile', 'Collez une liste — une action par ligne', 'Pega una lista: una acción por línea', 'Incolla un elenco: un’azione per riga', 'Lipește o listă — o acțiune pe rând'],
