@@ -1,0 +1,15 @@
+/* Card Gallery: reusable task structures, isolated from the active workspace */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.gal-card{position:relative;display:flex;flex-direction:column;gap:12px;min-height:230px;padding:18px;border:1px solid var(--card-line);border-top:3px solid var(--c,var(--accent));border-radius:16px;background:linear-gradient(145deg,var(--card-g1),var(--card-g2));box-shadow:0 10px 24px var(--shade);transition:.16s}
+.gal-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.gal-card h3{margin:0;font:700 17px var(--font);letter-spacing:-.01em}
+.gal-card .gal-desc{color:var(--muted);font-size:12.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gal-meta{display:flex;gap:7px;flex-wrap:wrap}
+.gal-actions{display:flex;gap:7px;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.gal-tree{display:flex;flex-direction:column;gap:8px}
+.gal-node{position:relative;padding:11px 12px;border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:10px;background:var(--surf1)}
+.gal-node.child{margin-left:26px}
+.gal-node.child::before{content:"";position:absolute;left:-18px;top:-9px;width:13px;height:27px;border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);border-radius:0 0 0 7px}
+.gal-node .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+.gal-empty{padding:50px 20px;text-align:center;border:1px dashed var(--line2);border-radius:16px;color:var(--muted)}
+@media(max-width:700px){.gal-grid{grid-template-columns:1fr}.gal-actions{flex-wrap:wrap}.gal-node.child{margin-left:18px}}

@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Dashivo TaskFlow v1.1.0 · Card Gallery release · 2026-12-16 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -528,29 +529,6 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
 .dnd-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .g-bar{touch-action:auto}
 .kcard .move{display:none}
-.kcard .grip{display:none;touch-action:none;-webkit-user-select:none;user-select:none;place-items:center;width:40px;height:40px;margin:-8px -4px -8px -8px;font-size:22px;color:var(--muted);cursor:grab}
-@media (pointer:coarse){.kcard .grip{display:grid}}
-@media (hover:none){.kcard:hover{transform:none}}
-.kb-views{margin-bottom:12px}
-@media (max-width:700px),(max-height:500px) and (pointer:coarse){
-  .kb-views.m-only{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:13px;background:var(--panel)}
-  .kb-views button{border:0;border-radius:10px;background:none;min-height:40px;font-weight:700;color:var(--muted)}
-  .kb-views button.on{background:var(--accent-soft);color:var(--accent)}
-  .kb.all{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
-  .kb.all .kcol{padding:6px;gap:5px;height:max(150px,calc((100dvh - 250px)/4));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
-  .kb.all .kcol h4{position:sticky;top:-6px;z-index:2;background:var(--panel);margin:-6px -6px 0;padding:4px 6px;min-height:30px;gap:5px;font-size:9.5px;letter-spacing:.04em;flex:none}
-  .kb.all .kcol h4 .fold,.kb.all .kcol h4 .add{display:none}
-  .kb.all .kcol h4 .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .kb.all .kcol h4 .n{margin-left:auto}
-  .kb.all .kcol>.dim{padding:8px 0!important}
-  .kcard.mini{flex:none;flex-direction:row;align-items:center;gap:4px;padding:4px 4px 4px 8px;border-radius:9px;min-height:38px}
-  .kcard.mini .grip{display:grid;width:28px;height:34px;margin:-3px 0 -3px -6px;font-size:18px;flex:none}
-  .kb-views[data-view="all"] ~ .kb-tools button{display:none}
-  .kcard.mini .tt{flex:1;text-align:left;font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .drag-ghost.mini{box-shadow:var(--shadow)}
-}
-.kcard.ins-before{box-shadow:0 -7px 0 -3px var(--accent)}
-.kcard.ins-after{box-shadow:0 7px 0 -3px var(--accent)}
 .kcol h4{cursor:pointer}
 .kcol h4 .fold{border:0;background:none;padding:0;display:grid;place-items:center;width:24px;height:24px;color:var(--muted);flex:none}
 .kcol h4 .sw{width:10px;height:10px;border-radius:50%;flex:none}
@@ -669,6 +647,22 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .top .user-btn{width:auto}
   .page{padding-left:10px;padding-right:10px}
 }
+
+/* Card Gallery: reusable task structures, isolated from the active workspace */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.gal-card{position:relative;display:flex;flex-direction:column;gap:12px;min-height:230px;padding:18px;border:1px solid var(--card-line);border-top:3px solid var(--c,var(--accent));border-radius:16px;background:linear-gradient(145deg,var(--card-g1),var(--card-g2));box-shadow:0 10px 24px var(--shade);transition:.16s}
+.gal-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.gal-card h3{margin:0;font:700 17px var(--font);letter-spacing:-.01em}
+.gal-card .gal-desc{color:var(--muted);font-size:12.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gal-meta{display:flex;gap:7px;flex-wrap:wrap}
+.gal-actions{display:flex;gap:7px;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.gal-tree{display:flex;flex-direction:column;gap:8px}
+.gal-node{position:relative;padding:11px 12px;border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:10px;background:var(--surf1)}
+.gal-node.child{margin-left:26px}
+.gal-node.child::before{content:"";position:absolute;left:-18px;top:-9px;width:13px;height:27px;border-left:1px solid var(--line2);border-bottom:1px solid var(--line2);border-radius:0 0 0 7px}
+.gal-node .sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+.gal-empty{padding:50px 20px;text-align:center;border:1px dashed var(--line2);border-radius:16px;color:var(--muted)}
+@media(max-width:700px){.gal-grid{grid-template-columns:1fr}.gal-actions{flex-wrap:wrap}.gal-node.child{margin-left:18px}}
 
 </style>
 </head>
@@ -848,7 +842,7 @@ function demoData() {
   const overrides = {};
   const r0 = recurring[0];
   overrides[r0.id + '|' + D.add(mon, 0)] = { done: true };
-  return { settings: s, tasks, recurring, overrides, demo: true };
+  return { settings: s, tasks, recurring, overrides, gallery: [], demo: true };
 }
 
 /* ============ store ============ */
@@ -864,7 +858,7 @@ function loadDB() {
   DB.settings.statuses.forEach(st => { if (OLD[st.n]) st.n = OLD[st.n]; });
   (DB.tasks || []).forEach(t => { if (OLD[t.status]) t.status = OLD[t.status]; });
   DB.settings.statuses.forEach(st => { if (!STATUS_ICONS[st.e]) { st.e = suggestIcon(st.n) || 'dot'; st.auto = true; } });
-  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {};
+  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {}; DB.gallery ||= [];
   DB.settings.cols ||= {};
   DB.tasks.forEach(t => { t.category ??= ''; t.parent ??= ''; });
   DB.recurring.forEach(r => { r.category ??= ''; });
@@ -881,7 +875,7 @@ function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
   DB = JSON.parse(undoStack.pop()); cache = null; persist(); App.render(); toast('Undone');
 }
-function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; cache = null; persist(); App.render(); }
+function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; DB.gallery ||= []; cache = null; persist(); App.render(); }
 
 /* ============ derived data ============ */
 const S = () => DB.settings;
@@ -1041,7 +1035,7 @@ function itemRows(list) {
 }
 
 /* accounts + backup (see shell.js) */
-const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }), reset() { undoStack.length = 0; cache = null; } };
+const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {}, gallery: [] }), reset() { undoStack.length = 0; cache = null; } };
 
 'use strict';
 /* ============ icons ============ */
@@ -1056,6 +1050,7 @@ const ICONS = {
   filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>',
   matrix: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M12 3v18M3 12h18"/>',
   kanban: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="15" rx="1.5"/>',
+  gallery: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5M16 4v5M8 13h8M8 17h5"/>',
   gantt: '<path d="M3 5h9M7 10h12M5 15h8M10 20h11"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
   book: '<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5A2.5 2.5 0 016.5 19H20"/>',
@@ -1255,7 +1250,7 @@ function taskForm(item, def) {
   const parentName = (DB.tasks.find(x => x.id === t.parent) || {}).name;
   openDrawer({
     title: isNew ? (t.parent ? 'New subtask' : 'New task') : 'Edit task', sub: parentName ? 'Subtask of ' + parentName : isNew ? 'Dynamic task' : (item.done ? 'Completed' : 'Due ' + D.fmt(item.date)), body,
-    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
+    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Save to Gallery', 'gallery', () => saveTaskTreeToGallery(src), 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
   });
 }
 function recurringForm(item, def) {
@@ -1304,6 +1299,131 @@ function occurrenceForm(i) {
 function openItem(i) { i.kind === 'variable' ? taskForm(i) : occurrenceForm(i); }
 function newTask(def) { taskForm(null, def); }
 
+/* ============ Card Gallery ============ */
+function galleryById(id) { return (DB.gallery || []).find(g => g.id === id); }
+function galleryDescendantIds(g, id) {
+  const out = [], seen = new Set([id]), q = [id];
+  while (q.length) { const p = q.shift(); g.tasks.filter(t => t.parent === p).forEach(t => { if (!seen.has(t.id)) { seen.add(t.id); out.push(t.id); q.push(t.id); } }); }
+  return out;
+}
+function galleryTaskDepth(g, t) {
+  let d = 0, cur = t, seen = new Set();
+  while (cur?.parent && !seen.has(cur.parent)) { seen.add(cur.parent); cur = g.tasks.find(x => x.id === cur.parent); if (cur) d++; else break; }
+  return d;
+}
+function galleryStats(g) {
+  const checklist = g.tasks.reduce((n, t) => n + (t.checklist?.length || 0), 0);
+  return { cards: g.tasks.length, children: Math.max(0, g.tasks.length - 1), checklist };
+}
+function saveTaskTreeToGallery(src) {
+  const ids = new Set([src.id, ...descendantIds(src.id)]);
+  const tasks = DB.tasks.filter(t => ids.has(t.id)).map(t => JSON.parse(JSON.stringify(t)));
+  const root = tasks.find(t => t.id === src.id); if (!root) return;
+  root.parent = '';
+  const now = new Date().toISOString();
+  mutate(db => db.gallery.unshift({ id: uid(), name: src.name || 'Untitled workflow', description: src.desc || '', category: src.category || '', tags: '', rootId: root.id, tasks, createdAt: now, updatedAt: now }), { toast: `Saved to Card Gallery · ${tasks.length} card${tasks.length === 1 ? '' : 's'}` });
+  closeDrawer();
+}
+function newGalleryTemplate() {
+  const root = blankTask({ name: 'New reusable card', parent: '' });
+  const now = new Date().toISOString(), g = { id: uid(), name: root.name, description: '', category: root.category, tags: '', rootId: root.id, tasks: [root], createdAt: now, updatedAt: now };
+  mutate(db => db.gallery.unshift(g), { toast: 'Library card created' });
+  editGalleryTemplate(g.id);
+}
+function galleryTaskForm(gid, tid, parentId = '') {
+  const g = galleryById(gid); if (!g) return;
+  const src = tid ? g.tasks.find(t => t.id === tid) : null;
+  const t = src ? JSON.parse(JSON.stringify(src)) : blankTask({ parent: parentId, start: D.today(), due: D.today() });
+  const blocked = new Set(src ? [src.id, ...galleryDescendantIds(g, src.id)] : []);
+  const parentField = src?.id === g.rootId ? h('div', { class: 'in', style: { color: 'var(--muted)' } }, 'Root card') : selectEl(g.tasks.filter(x => !blocked.has(x.id)).map(x => [x.id, x.name]), t.parent || '', v => t.parent = v, 'sel', '— root card —');
+  const steps = checklistEditor(t);
+  const body = [
+    field('Card name', inputEl('text', t.name, v => t.name = v.trim(), 'in', 'input')),
+    field('Description', Object.assign(h('textarea', { class: 'ta', oninput: e => t.desc = e.target.value }), { value: t.desc || '' })),
+    field('Checklist', steps),
+    h('div', { class: 'fgrid' },
+      field('Parent card', parentField),
+      field('Category', selectEl(S().categories.map(c => c.n), t.category || '', v => t.category = v, 'sel', '—')),
+      field('Status', selectEl(S().statuses.map(s => s.n), t.status, v => t.status = v)),
+      field('Priority', selectEl(S().priorities.map(p => p.n), t.priority, v => t.priority = v)),
+      field('Person in charge', selectEl(personOpts(), t.person, v => t.person = v, 'sel', '—')),
+      field('Kanban category', selectEl(S().kanban, t.kanban, v => t.kanban = v)),
+      field('Template start date', inputEl('date', t.start, v => t.start = v)),
+      field('Template due date', inputEl('date', t.due, v => t.due = v))),
+    h('div', { class: 'fgrid' },
+      field('Importance', selectEl(IMPORTANCE, t.importance, v => t.importance = v)),
+      field('Urgency', selectEl(URGENCY, t.urgency, v => t.urgency = v))),
+    field('Notes', Object.assign(h('textarea', { class: 'ta', oninput: e => t.notes = e.target.value }), { value: t.notes || '' }))
+  ];
+  const save = () => {
+    steps._flush();
+    if (!t.name) return toast('Please enter a card name');
+    if (t.start && t.due && t.due < t.start) return toast('Due date must be on/after the start date');
+    mutate(db => { const live = db.gallery.find(x => x.id === gid); if (!live) return; if (src) Object.assign(live.tasks.find(x => x.id === tid), t); else live.tasks.push(t); if (!t.parent) live.rootId = t.id; if (t.id === live.rootId) { live.name = t.name; live.description = t.desc || live.description; live.category = t.category || live.category; } live.updatedAt = new Date().toISOString(); }, { toast: src ? 'Library card updated' : 'Child card added' });
+    editGalleryTemplate(gid);
+  };
+  const remove = () => {
+    const live = galleryById(gid); if (!live || tid === live.rootId) return toast('The root card cannot be deleted here');
+    const gone = new Set([tid]); let changed = true; while (changed) { changed = false; live.tasks.forEach(x => { if (gone.has(x.parent) && !gone.has(x.id)) { gone.add(x.id); changed = true; } }); }
+    if (!ask(`Delete this card and ${gone.size - 1} child card${gone.size === 2 ? '' : 's'}?`)) return;
+    mutate(db => { const gg = db.gallery.find(x => x.id === gid); gg.tasks = gg.tasks.filter(x => !gone.has(x.id)); gg.updatedAt = new Date().toISOString(); }, { toast: 'Library card removed' }); editGalleryTemplate(gid);
+  };
+  openDrawer({ title: src ? 'Edit library card' : 'New child card', sub: g.name, body, footer: [btn(src ? 'Save changes' : 'Add card', null, save, 'pri'), h('span', { class: 'sp' }), src && tid !== g.rootId && btn('Delete', 'trash', remove, 'danger ghost'), btn('Back', 'left', () => editGalleryTemplate(gid), 'ghost')] });
+}
+function galleryTree(g, withActions = false) {
+  const ordered = [], seen = new Set(), addBranch = (pid, depth) => g.tasks.filter(t => (t.parent || '') === pid).forEach(t => { if (seen.has(t.id)) return; seen.add(t.id); ordered.push([t, depth]); addBranch(t.id, depth + 1); });
+  const root = g.tasks.find(t => t.id === g.rootId) || g.tasks.find(t => !t.parent) || g.tasks[0];
+  if (root) { seen.add(root.id); ordered.push([root, 0]); addBranch(root.id, 1); }
+  g.tasks.filter(t => !ordered.some(([x]) => x.id === t.id)).forEach(t => ordered.push([t, galleryTaskDepth(g, t)]));
+  return h('div', { class: 'gal-tree' }, ordered.map(([t, depth]) => h('div', { class: 'gal-node' + (depth ? ' child' : ''), style: { '--c': categoryColor(t.category) || taskColor(t), marginLeft: depth ? Math.min(depth, 4) * 22 + 'px' : '' } },
+    h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, h('b', { style: { flex: 1 } }, t.name || 'Untitled card'), badge(t.priority || 'Medium', prioColor(t.priority)), withActions && h('button', { class: 'btn sm ghost', onclick: () => galleryTaskForm(g.id, t.id) }, icon('edit'))),
+    t.desc && h('div', { class: 'sub' }, t.desc), h('div', { class: 'sub' }, [t.status, t.person, t.checklist?.length ? `${t.checklist.length} checklist item${t.checklist.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')),
+    withActions && h('div', { style: { marginTop: '8px' } }, btn('Add child', 'subtask', () => galleryTaskForm(g.id, null, t.id), 'sm ghost')))));
+}
+function editGalleryTemplate(gid) {
+  const g = galleryById(gid); if (!g) return closeDrawer();
+  const draft = { name: g.name, description: g.description || '', category: g.category || '', tags: g.tags || '' };
+  const body = [h('div', { class: 'banner', style: { margin: 0 } }, icon('gallery', 22), h('div', null, h('b', null, 'Master template'), h('div', { class: 'muted', style: { fontSize: '12px' } }, 'Editing this template never changes active tasks.'))),
+    field('Gallery title', inputEl('text', draft.name, v => draft.name = v.trim(), 'in', 'input')),
+    field('Gallery description', Object.assign(h('textarea', { class: 'ta', oninput: e => draft.description = e.target.value }), { value: draft.description })),
+    h('div', { class: 'fgrid' }, field('Category', selectEl(S().categories.map(c => c.n), draft.category, v => draft.category = v, 'sel', '—')), field('Tags', inputEl('text', draft.tags, v => draft.tags = v, 'in', 'input'))),
+    field('Card structure', galleryTree(g, true))];
+  const save = () => { if (!draft.name) return toast('Please enter a gallery title'); mutate(db => { const live = db.gallery.find(x => x.id === gid); Object.assign(live, draft, { updatedAt: new Date().toISOString() }); }, { toast: 'Gallery template saved' }); closeDrawer(); };
+  openDrawer({ title: 'Edit gallery template', sub: g.name, body, footer: [btn('Save template', null, save, 'pri'), btn('Preview', 'search', () => previewGallery(gid), 'ghost'), h('span', { class: 'sp' }), btn('Close', 'x', closeDrawer, 'ghost')] });
+}
+function previewGallery(gid) {
+  const g = galleryById(gid); if (!g) return;
+  const st = galleryStats(g);
+  const body = [h('div', { class: 'banner', style: { margin: 0 } }, icon('gallery', 24), h('div', null, h('b', null, g.name), h('div', { class: 'muted', style: { fontSize: '12px' } }, `${st.cards} cards · ${st.checklist} checklist items · reusable without limit`))), g.description && h('p', { class: 'muted' }, g.description), galleryTree(g)];
+  openDrawer({ title: 'Gallery preview', sub: 'Review the complete structure before adding it', body, footer: [btn('Add to Board', 'plus', () => deployGallery(gid), 'pri'), btn('Edit template', 'edit', () => editGalleryTemplate(gid), 'ghost'), h('span', { class: 'sp' }), btn('Close', 'x', closeDrawer, 'ghost')] });
+}
+function instantiateGallery(g, start, column, assignee = '') {
+  const root = g.tasks.find(t => t.id === g.rootId) || g.tasks[0], base = root?.start || root?.due || D.today(), ids = new Map(g.tasks.map(t => [t.id, uid()]));
+  return g.tasks.map(t => {
+    const c = JSON.parse(JSON.stringify(t)), oldStart = c.start || base, oldDue = c.due || oldStart;
+    c.id = ids.get(t.id); c.parent = t.parent && ids.has(t.parent) ? ids.get(t.parent) : '';
+    c.start = D.add(start, D.diff(oldStart, base)); c.due = D.add(start, D.diff(oldDue, base));
+    c.done = false; c.progress = 0; c.status = S().statuses[0]?.n || c.status; c.kanban = column;
+    if (assignee) c.person = assignee;
+    if (c.checklist) c.checklist = c.checklist.map(s => ({ ...s, id: uid(), done: false }));
+    return c;
+  });
+}
+function deployGallery(gid) {
+  const g = galleryById(gid); if (!g) return;
+  let start = D.today(), column = todoKanban(), assignee = '';
+  const body = [h('div', { class: 'banner', style: { margin: 0 } }, icon('copy', 22), h('div', null, h('b', null, g.name), h('div', { class: 'muted', style: { fontSize: '12px' } }, 'A new independent copy will be created. The master template stays unchanged.'))),
+    h('div', { class: 'fgrid' }, field('Start date', inputEl('date', start, v => start = v)), field('Kanban destination', selectEl(S().kanban, column, v => column = v)), field('Override assignee', selectEl(personOpts(), assignee, v => assignee = v, 'sel', 'Keep template assignees'))),
+    field('Structure to add', galleryTree(g))];
+  const addToBoard = () => {
+    if (!start) return toast('Please select a start date');
+    const copies = instantiateGallery(g, start, column, assignee);
+    mutate(db => { db.tasks.unshift(...copies); const live = db.gallery.find(x => x.id === gid); live.lastUsedAt = new Date().toISOString(); live.useCount = (live.useCount || 0) + 1; }, { toast: `${copies.length} card${copies.length === 1 ? '' : 's'} added to ${column}` });
+    closeDrawer(); App.go('kanban');
+  };
+  openDrawer({ title: 'Add workflow to board', sub: g.name, body, footer: [btn('Add to Board', 'plus', addToBoard, 'pri'), btn('Back to preview', 'left', () => previewGallery(gid), 'ghost')] });
+}
+
 /* ============ shared building blocks ============ */
 function taskRow(i, o = {}) {
   const c = taskColor(i);
@@ -1317,14 +1437,14 @@ function listOrEmpty(list, make, msg = 'Nothing here') { return list.length ? h(
 function makeDraggable(el, payload) {
   el.draggable = !matchMedia('(pointer:coarse)').matches;
   el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', payload); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
-  el.addEventListener('dragend', () => { el.classList.remove('dragging'); clearSlot(); });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
   touchDrag(el, payload);
 }
 function makeDropZone(el, onDrop) {
   el.classList.add('dnd-zone'); el._drop = onDrop;
-  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key); });
-  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) { el.classList.remove('over'); clearSlot(); } });
-  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY); });
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); onDrop(e.dataTransfer.getData('text/plain')); });
 }
 const itemByKey = k => items().find(i => i.key === k);
 
@@ -1332,7 +1452,7 @@ const itemByKey = k => items().find(i => i.key === k);
 const NAV = [
   ['dashboard', 'Dashboard', 'grid', 'DASHBOARD'], ['monthly', 'Monthly Calendar', 'cal', 'DASHBOARD'], ['weekly', 'Weekly Calendar', 'week', 'DASHBOARD'],
   ['variable', 'Dynamic Tasks', 'check', 'TASK CREATION'], ['recurring', 'Repetitive Tasks', 'repeat', 'TASK CREATION'], ['schedule', 'Tasks Schedule', 'sched', 'TASK CREATION'], ['filter', 'Tasks Filter', 'filter', 'TASK CREATION'],
-  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
+  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['gallery', 'Card Gallery', 'gallery', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
   ['setup', 'Setup', 'cog', 'SETUP'], ['guide', 'Guide', 'book', 'SETUP']
 ];
 function openPalette() {
@@ -1579,7 +1699,7 @@ const I18N_ROWS = [
   ['Customize lists, calendar and data', 'Listen, Kalender und Daten anpassen', 'Personnalisez les listes, le calendrier et les données', 'Personaliza listas, calendario y datos', 'Personalizza elenchi, calendario e dati', 'Personalizează listele, calendarul și datele'],
   ['Get started in five minutes', 'In fünf Minuten startklar', 'Prenez en main l’outil en cinq minutes', 'Empieza en cinco minutos', 'Inizia in cinque minuti', 'Începe în cinci minute'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1'],
+  ['DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0'],
   ['DIGITAL SOLUTIONS · v1.0', 'DIGITALE LÖSUNGEN · v1.0', 'SOLUTIONS NUMÉRIQUES · v1.0', 'SOLUCIONES DIGITALES · v1.0', 'SOLUZIONI DIGITALI · v1.0', 'SOLUȚII DIGITALE · v1.0'],
   ['DIGITAL SOLUTIONS', 'DIGITALE LÖSUNGEN', 'SOLUTIONS NUMÉRIQUES', 'SOLUCIONES DIGITALES', 'SOLUZIONI DIGITALI', 'SOLUȚII DIGITALE'],
   ['Search or jump to…', 'Suchen oder springen zu…', 'Rechercher ou aller à…', 'Buscar o ir a…', 'Cerca o vai a…', 'Caută sau mergi la…'],
@@ -2161,7 +2281,7 @@ I18N_ROWS.push(
   ['Backup exported', 'Sicherung exportiert', 'Sauvegarde exportée', 'Copia exportada', 'Backup esportato', 'Copie exportată'],
   ['Backup imported', 'Sicherung importiert', 'Sauvegarde importée', 'Copia importada', 'Backup importato', 'Copie importată'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1']
+  ['DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0', 'DRIVE PROGRESS · v1.0']
 );
 I18N_PATS.push(
   [/^Account created: (.+)$/, ['Konto erstellt: $1', 'Compte créé : $1', 'Cuenta creada: $1', 'Account creato: $1', 'Cont creat: $1']]
@@ -2170,10 +2290,6 @@ I18N_PATS.push(
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
-  ['One by one', 'Einzeln', 'Une par une', 'Una a una', 'Una alla volta', 'Pe rând'],
-  ['All columns', 'Alle Spalten', 'Toutes les colonnes', 'Todas las columnas', 'Tutte le colonne', 'Toate coloanele'],
-  ['Drag to move', 'Zum Verschieben ziehen', 'Glisser pour déplacer', 'Arrastra para mover', 'Trascina per spostare', 'Trage pentru a muta'],
-  ['Order updated', 'Reihenfolge geändert', 'Ordre mis à jour', 'Orden actualizado', 'Ordine aggiornato', 'Ordine actualizată'],
   ['Move to', 'Verschieben nach', 'Déplacer vers', 'Mover a', 'Sposta in', 'Mută în'],
   ['Checklist', 'Checkliste', 'Liste de contrôle', 'Lista de control', 'Lista di controllo', 'Listă de verificare'],
   ['Paste a list — one action per line', 'Liste einfügen – eine Aktion pro Zeile', 'Collez une liste — une action par ligne', 'Pega una lista: una acción por línea', 'Incolla un elenco: un’azione per riga', 'Lipește o listă — o acțiune pe rând'],
@@ -2564,92 +2680,54 @@ function initPhone() {
   refresh();
 }
 
-/* ---- drag and drop with a finger or pen (Pointer Events); the mouse keeps native HTML5 drag ---- */
-let activeDrag = null;   // one drag at a time
-// Must exist before a gesture starts, or iOS Safari scrolls the page and cancels the drag.
-document.addEventListener('touchmove', e => { if (activeDrag?.live) e.preventDefault(); }, { passive: false });
-addEventListener('visibilitychange', () => activeDrag?.end());
-addEventListener('blur', () => activeDrag?.end());
-
-/* which card the pointer is above, so a card can be placed at an exact position */
-function cardBefore(zone, y, key) {
-  return $$('.kcard[data-key]', zone).find(c => { const r = c.getBoundingClientRect(); return c.dataset.key !== key && y < r.top + r.height / 2; }) || null;
-}
-function markSlot(zone, y, key) {
-  clearSlot();
-  if (!zone) return;
-  const next = cardBefore(zone, y, key);
-  if (next) next.classList.add('ins-before');
-  else $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key).pop()?.classList.add('ins-after');
-}
-const clearSlot = () => $$('.ins-before,.ins-after').forEach(c => c.classList.remove('ins-before', 'ins-after'));
-function swallowClick() {   // the click that follows a drag must not open the card
-  const stop = e => { e.stopPropagation(); e.preventDefault(); };
-  addEventListener('click', stop, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', stop, { capture: true }), 350);
-}
-
+/* ---- drag and drop with a finger: press and hold, then move ---- */
+let cancelDrag = null;   // one drag at a time; anything left over is cleared
+addEventListener('visibilitychange', () => cancelDrag?.());
+addEventListener('blur', () => cancelDrag?.());
+addEventListener('touchstart', () => cancelDrag?.(), { capture: true, passive: true });
 function touchDrag(el, payload) {
   el.classList.add('dnd-item');
-  el.addEventListener('contextmenu', e => { if (el._touch) e.preventDefault(); });
-  el.addEventListener('pointerdown', e => {
-    el._touch = e.pointerType !== 'mouse';
-    el.draggable = !el._touch && !matchMedia('(pointer:coarse)').matches;
-    const grip = e.target.closest('.grip');
-    if (!el._touch || !e.isPrimary || (!grip && e.target.closest('input,select,textarea,button,label,.ckl,.move'))) return;
-    activeDrag?.end();
-    const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, board = el.closest('.kb');
-    let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0, moved = false, timer = 0;
-    const me = { live: false };
+  el.addEventListener('contextmenu', e => { if (el._touching) e.preventDefault(); });
+  el.addEventListener('touchstart', e => {
+    el.draggable = false; el._touching = true;
+    if (e.touches.length !== 1 || e.target.closest('input,select,textarea,button,.ckl,.move')) return;
+    const board = el.closest('.kb');
+    const p0 = e.touches[0], x0 = p0.clientX, y0 = p0.clientY;
+    let ghost = null, zone = null, dx = 0, dy = 0, x = x0, y = y0, loop = 0;
     const over = () => {
       const z = document.elementFromPoint(x, y)?.closest('.dnd-zone') || null;
       if (z !== zone) { zone?.classList.remove('over'); zone = z; zone?.classList.add('over'); }
-      markSlot(zone, y, payload);
     };
     const scroll = () => {
       // keep scrolling while the finger rests near an edge
-      if (moved) {
-        const sx = x < 36 ? -7 : x > innerWidth - 36 ? 7 : 0, sy = y < 130 ? -9 : y > innerHeight - 100 ? 9 : 0;
-        if (sx) board?.scrollBy({ left: sx, behavior: 'instant' });
-        if (sy) window.scrollBy({ top: sy, behavior: 'instant' });
-        const tile = zone && zone.scrollHeight > zone.clientHeight + 4 ? zone.getBoundingClientRect() : null;
-        const st = tile ? (y > tile.bottom - 28 ? 5 : y < tile.top + 52 ? -5 : 0) : 0;
-        if (st) zone.scrollTop += st;
-        if (sx || sy || st) over();
-      }
+      const sx = x < 36 ? -7 : x > innerWidth - 36 ? 7 : 0, sy = y < 130 ? -9 : y > innerHeight - 100 ? 9 : 0;
+      if (sx) board?.scrollBy({ left: sx, behavior: 'instant' });
+      if (sy) window.scrollBy({ top: sy, behavior: 'instant' });
+      if (sx || sy) over();
       loop = requestAnimationFrame(scroll);
     };
-    const start = () => {
-      clearTimeout(timer); me.live = true;
-      const r = el.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
+    const timer = setTimeout(() => {
+      const r = el.getBoundingClientRect(); dx = x - r.left; dy = y - r.top;
       ghost = el.cloneNode(true); ghost.classList.add('drag-ghost'); ghost.style.width = r.width + 'px';
-      ghost.style.transform = `translate(${x - dx}px,${y - dy}px) rotate(1.5deg)`;
+      ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`;
       document.body.append(ghost); el.classList.add('dnd-src'); document.body.classList.add('dnd-on');
       navigator.vibrate?.(15); loop = requestAnimationFrame(scroll);
-    };
+    }, 350);
     const move = ev => {
-      if (ev.pointerId !== id) return;
-      x = ev.clientX; y = ev.clientY;
-      const far = Math.hypot(x - x0, y - y0);
-      if (!me.live) {
-        if (grip) { if (far > 4) start(); else return; }   // handle: drag at once
-        else { if (far > 10) me.end(); return; }            // card body: this is a scroll
-      }
-      if (far > 8) moved = true;
-      ghost.style.transform = `translate(${x - dx}px,${y - dy}px) rotate(1.5deg)`; over();
+      const p = ev.touches[0]; x = p.clientX; y = p.clientY;
+      if (!ghost) { if (Math.hypot(x - x0, y - y0) > 8) end(); return; }
+      ev.preventDefault(); ghost.style.transform = `translate(${x - dx}px,${y - dy}px)`; over();
     };
-    const up = ev => { if (ev.pointerId === id) me.end(ev); };
-    me.end = ev => {
-      clearTimeout(timer); cancelAnimationFrame(loop); if (activeDrag === me) activeDrag = null;
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      if (!me.live) return;
-      ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over'); clearSlot();
-      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y); }
+    const end = ev => {
+      clearTimeout(timer); cancelAnimationFrame(loop); if (cancelDrag === end) cancelDrag = null;
+      el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
+      if (!ghost) return;
+      ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over');
+      if (ev?.type === 'touchend') { ev.preventDefault(); if (zone) zone._drop(payload); }
     };
-    activeDrag = me;
-    if (!grip) timer = setTimeout(start, 250);   // press and hold anywhere on the card
-    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  });
+    cancelDrag = end;
+    el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  }, { passive: true });
 }
 
 'use strict';
@@ -2707,6 +2785,7 @@ const UI = {
   flt: Object.assign(defaultFilter(), { page: 0 }),
   mx: { year: _now.getFullYear(), month: -1 },
   kb: Object.assign(defaultFilter(), { sortBy: 'Due Date', open: false, recurring: false }),
+  gal: { q: '', category: '', sort: 'updated' },
   gt: { project: '', zoom: 26, params: false, collapsed: {} }
 };
 function drill(patch) { resetFilter(UI.flt); Object.assign(UI.flt, patch); toast('Showing filtered tasks'); App.go('filter'); }
@@ -2880,11 +2959,11 @@ Views.weekly = () => {
 function setDecision(i, dec) {
   const [im, ur] = flagsOf(dec);
   if (i.kind === 'variable') mutate(() => { i.ref.importance = im; i.ref.urgency = ur; }, { toast: 'Moved to ' + dec });
-  else mutate(db => { place(db); const o = db.overrides[i.ovKey] ||= {}; o.importance = im; o.urgency = ur; }, { toast: 'Moved to ' + dec });
+  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; o.importance = im; o.urgency = ur; }, { toast: 'Moved to ' + dec });
 }
 function setOverride(i, field, val, opts = { render: false }) {
   if (i.kind === 'variable') {
-    mutate(db => { place(db); const t = i.ref; if (field === 'date') t.due = val; else if (field === 'decision') { [t.importance, t.urgency] = flagsOf(val); } else t[field] = val; }, opts);
+    mutate(() => { const t = i.ref; if (field === 'date') t.due = val; else if (field === 'decision') { [t.importance, t.urgency] = flagsOf(val); } else t[field] = val; }, opts);
   } else mutate(db => {
     const r = i.ref, o = db.overrides[i.ovKey] ||= {};
     if (field === 'decision') { const [im, ur] = flagsOf(val); o.importance = im; o.urgency = ur; if (im === r.importance) delete o.importance; if (ur === r.urgency) delete o.urgency; }
@@ -3222,31 +3301,10 @@ Views.matrix = () => {
 };
 
 /* ================= KANBAN ================= */
-/* Manual card order. It starts from the order the board shows (the chosen sort); choosing another sort puts the board back on that sort. */
-const kbSorted = () => applyFilters(items(), { sortBy: UI.kb.sortBy });
-function inOrder(list) {
-  if (!DB.kbOrder || DB.kbSort !== (UI.kb.sortBy || '')) return list;
-  const rank = new Map(DB.kbOrder.map((k, j) => [k, j]));
-  return [...list].sort((a, b) => (rank.get(a.key) ?? 1e9) - (rank.get(b.key) ?? 1e9));
-}
-/* place a card before another one (null = end of the column) */
-function placeCard(db, key, col, before) {
-  const all = inOrder(kbSorted()), peers = new Set(all.filter(i => i.kanban === col).map(i => i.key));
-  const keys = all.map(i => i.key).filter(k => k !== key);
-  let at = before ? keys.indexOf(before) : -1;
-  if (at < 0) at = keys.reduce((n, k, j) => peers.has(k) ? j + 1 : n, keys.length);
-  keys.splice(at, 0, key); db.kbOrder = keys; db.kbSort = UI.kb.sortBy || '';
-}
-function reorderCard(i, col, before) {
-  const now = inOrder(kbSorted()).filter(x => x.kanban === col).map(x => x.key);
-  if ((now[now.indexOf(i.key) + 1] || null) === before) return;   // dropped where it already is
-  mutate(db => placeCard(db, i.key, col, before), { toast: 'Order updated' });
-}
-function moveToColumn(i, col, before) {
-  const place = db => { if (before !== undefined) placeCard(db, i.key, col, before); };
+function moveToColumn(i, col) {
   const last = lastKanban(), wasLast = i.kanban === last || i.done;
-  if (i.kind === 'variable') mutate(db => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } place(db); }, { toast: 'Moved to ' + col });
-  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } place(db); }, { toast: 'Moved to ' + col });
+  if (i.kind === 'variable') mutate(() => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } }, { toast: 'Moved to ' + col });
+  else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } }, { toast: 'Moved to ' + col });
 }
 Views.kanban = () => {
   const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
@@ -3256,16 +3314,9 @@ Views.kanban = () => {
     if (f.lane === 'category') return i.category || 'Uncategorized';
     return i.person || 'Unassigned';
   };
-  // compact card for the all-columns view
-  const chip = i => {
-    const c = h('div', { class: 'kcard mini' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
-      h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), h('span', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name));
-    makeDraggable(c, i.key); return c;
-  };
-  const overview = () => isPhone() && f.view === 'all';
   const card_ = i => {
-    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
-      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+    const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i) },
+      h('div', { class: 'p' }, avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
       h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
       h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
       h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
@@ -3274,35 +3325,26 @@ Views.kanban = () => {
       h('label', { class: 'move m-only', onclick: e => e.stopPropagation() }, h('span', null, 'Move to'), selectEl(S().kanban, i.kanban, v => moveToColumn(i, v))));
     makeDraggable(k2, i.key); return k2;
   };
-  const inCol = (li, col, k) => inOrder(li).filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
+  const inCol = (li, col, k) => li.filter(i => i.kanban === col || (k === 0 && !S().kanban.includes(i.kanban)));
   // on a phone every column starts folded except the first one that has cards
   const closedCols = li => {
     const first = S().kanban.find((c, k) => inCol(li, c, k).length);
-    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && c !== first));
+    return S().kanban.map(c => f.cols[c] ?? (isPhone() && c !== first));
   };
-  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : ''), dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+  const boardFor = (li, closed) => h('div', { class: 'kb', dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
     S().kanban.map((col, k) => {
       const cards = inCol(li, col, k), shut = closed[k];
       const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
-        h('h4', { onclick: () => { if (overview()) { f.view = ''; S().kanban.forEach(x => { f.cols[x] = x !== col; }); paintViews(); } else f.cols[col] = !shut; run(); } },
+        h('h4', { onclick: () => { f.cols[col] = !shut; run(); } },
           h('button', { class: 'fold', title: shut ? 'Expand' : 'Collapse' }, icon(shut ? 'right' : 'down', 16)),
           h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
           h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
-        !shut && cards.map(overview() ? chip : card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
-      makeDropZone(c, (key, y) => {
-        const i = itemByKey(key); if (!i) return;
-        const before = shut ? null : cardBefore(c, y, key)?.dataset.key || null;
-        if (i.kanban !== col) moveToColumn(i, col, before); else if (!shut) reorderCard(i, col, before);
-      }); return c;
+        !shut && cards.map(card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
+      makeDropZone(c, key => { const i = itemByKey(key); if (i && i.kanban !== col) moveToColumn(i, col); }); return c;
     }));
   let shown = [], laneNames = [];
-  const viewBtns = h('div', { class: 'kb-views m-only' });
-  const paintViews = () => (viewBtns.dataset.view = f.view || '', viewBtns.replaceChildren(...[['', 'One by one'], ['all', 'All columns']].map(([v, l]) =>
-    h('button', { class: (f.view || '') === v ? 'on' : '', onclick: () => { f.view = v; paintViews(); run(); } }, l))));
-  paintViews();
   const run = () => {
     const keep = new Map($$('.kb', board).map((e, k) => [k, e.scrollLeft]));
-    const tiles = new Map($$('.kcol', board).map((e, k) => [k, e.scrollTop]));
     let src = items().filter(i => i.kind === 'variable' || (f.recurring && i.date >= D.add(today, -7) && i.date <= D.add(today, 30)));
     const li = applyFilters(src, f); shown = li; cnt.textContent = li.length + ' cards';
     const closed = closedCols(li);
@@ -3317,7 +3359,6 @@ Views.kanban = () => {
       }));
     }
     $$('.kb', board).forEach((e, k) => { e.scrollLeft = keep.get(k) || 0; });
-    $$('.kcol', board).forEach((e, k) => { e.scrollTop = tiles.get(k) || 0; });
   };
   const foldAll = shut => {
     S().kanban.forEach(c => { f.cols[c] = shut; });
@@ -3333,7 +3374,47 @@ Views.kanban = () => {
   return h('div', null,
     h('div', { class: 'row', style: { marginBottom: '16px' } }, btn('Filters', 'filter', () => { f.open = !f.open; panelHost.style.display = f.open ? '' : 'none'; }),
       h('label', { class: 'chip' + (f.recurring ? ' on' : ''), onclick: () => { f.recurring = !f.recurring; App.render(); } }, f.recurring ? '✓ ' : '', 'Include repetitive (±30 days)'), cnt, h('span', { class: 'sp' }), h('span', { class: 'muted hide-s' }, 'Drag cards between columns · moving to “' + lastKanban() + '” completes the task'), btn('Add a new task', 'plus', () => newTask(), 'pri')),
-    panelHost, viewBtns, viewTools, board);
+    panelHost, viewTools, board);
+};
+
+'use strict';
+/* ================= CARD GALLERY ================= */
+Views.gallery = () => {
+  const u = UI.gal, host = h('div'), count = h('span', { class: 'muted' });
+  const remove = g => {
+    if (!ask(`Delete “${g.name}” from the Card Gallery? Active copies will not be affected.`)) return;
+    mutate(db => { db.gallery = db.gallery.filter(x => x.id !== g.id); }, { toast: 'Gallery template deleted' });
+  };
+  const duplicate = g => {
+    const c = JSON.parse(JSON.stringify(g)), idMap = new Map(c.tasks.map(t => [t.id, uid()]));
+    c.id = uid(); c.name += ' (copy)'; c.rootId = idMap.get(c.rootId); c.tasks.forEach(t => { const old = t.id; t.id = idMap.get(old); t.parent = t.parent ? idMap.get(t.parent) || '' : ''; if (t.checklist) t.checklist = t.checklist.map(s => ({ ...s, id: uid() })); }); c.createdAt = c.updatedAt = new Date().toISOString(); c.useCount = 0; delete c.lastUsedAt;
+    mutate(db => db.gallery.unshift(c), { toast: 'Gallery template duplicated' });
+  };
+  const templateCard = g => {
+    const st = galleryStats(g), color = categoryColor(g.category) || 'var(--accent)';
+    return h('article', { class: 'gal-card', style: { '--c': color } },
+      h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, g.category ? badge(g.category, color) : badge('Reusable workflow', 'var(--muted)'), h('span', { class: 'sp' }), h('span', { class: 'dim', style: { fontSize: '11px' } }, g.useCount ? `Used ${g.useCount}×` : 'Not used yet')),
+      h('h3', null, g.name || 'Untitled workflow'),
+      h('div', { class: 'gal-desc' }, g.description || 'Reusable card structure ready to add to your board.'),
+      h('div', { class: 'gal-meta' }, badge(`${st.cards} card${st.cards === 1 ? '' : 's'}`, 'var(--info)'), badge(`${st.children} child${st.children === 1 ? '' : 'ren'}`, 'var(--violet)'), badge(`${st.checklist} checklist item${st.checklist === 1 ? '' : 's'}`, 'var(--good)')),
+      g.tags && h('div', { class: 'dim', style: { fontSize: '11.5px' } }, g.tags.split(',').map(x => '#' + x.trim().replace(/^#/, '')).join('  ')),
+      h('div', { class: 'gal-actions' }, btn('Preview', 'search', () => previewGallery(g.id), 'sm'), btn('Add to Board', 'plus', () => deployGallery(g.id), 'sm pri'), h('span', { class: 'sp' }), h('button', { class: 'btn sm ghost', title: 'Edit template', onclick: () => editGalleryTemplate(g.id) }, icon('edit')), h('button', { class: 'btn sm ghost', title: 'Duplicate template', onclick: () => duplicate(g) }, icon('copy')), h('button', { class: 'btn sm ghost danger', title: 'Delete template', onclick: () => remove(g) }, icon('trash'))));
+  };
+  const run = () => {
+    const q = u.q.trim().toLowerCase(); let list = [...(DB.gallery || [])];
+    if (q) list = list.filter(g => [g.name, g.description, g.category, g.tags, ...g.tasks.map(t => t.name)].join(' ').toLowerCase().includes(q));
+    if (u.category) list = list.filter(g => g.category === u.category);
+    list.sort((a, b) => u.sort === 'name' ? a.name.localeCompare(b.name) : u.sort === 'used' ? (b.useCount || 0) - (a.useCount || 0) : String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    count.textContent = `${list.length} of ${(DB.gallery || []).length} templates`;
+    host.replaceChildren(list.length ? h('div', { class: 'gal-grid' }, list.map(templateCard)) : h('div', { class: 'gal-empty' }, icon('gallery', 34), h('h3', null, q || u.category ? 'No matching templates' : 'Your reusable toolbox is empty'), h('p', null, q || u.category ? 'Try another search or clear the filters.' : 'Create a card here, or open any active task and choose “Save to Gallery”.'), !q && !u.category && btn('Create your first library card', 'plus', newGalleryTemplate, 'pri')));
+  };
+  const search = h('input', { class: 'in', type: 'search', placeholder: 'Search cards, tags, or child tasks…', value: u.q, oninput: e => { u.q = e.target.value; run(); } });
+  const category = selectEl(S().categories.map(c => c.n), u.category, v => { u.category = v; run(); }, 'sel', 'All categories');
+  const sort = selectEl([['updated', 'Recently updated'], ['name', 'Name A–Z'], ['used', 'Most used']], u.sort, v => { u.sort = v; run(); });
+  run();
+  return h('div', null,
+    h('div', { class: 'banner' }, h('span', { style: { color: 'var(--accent)' } }, icon('gallery', 24)), h('div', { style: { flex: 1, minWidth: '220px' } }, h('b', null, 'Your toolbox, separate from active work. '), h('span', { class: 'muted' }, 'Templates here never appear in Tasks, Calendar, Kanban, Dashboard, or Gantt until you add a fresh copy.')), btn('New library card', 'plus', newGalleryTemplate, 'pri')),
+    h('div', { class: 'tools', style: { marginBottom: '16px' } }, field('Search', search, 'w2'), field('Category', category), field('Sort', sort), h('span', { class: 'sp' }), count), host);
 };
 
 'use strict';
@@ -3486,7 +3567,7 @@ Views.setup = () => {
     btn('Import backup', 'upload', () => file.click()), file,
     btn('Load demo data', 'grid', () => { if (ask('Replace everything with demo data?')) replaceDB(demoData()); }),
     btn('Delete all tasks', 'trash', () => { if (ask('Delete ALL tasks and repetitive series? (Undo is available)')) mutate(db => { db.tasks = []; db.recurring = []; db.overrides = {}; db.demo = false; }, { toast: 'All tasks deleted' }); }, 'danger'),
-    btn('Reset everything', 'undo', () => { if (ask('Reset tasks AND setup lists to factory defaults?')) replaceDB({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }); }, 'danger'));
+    btn('Reset everything', 'undo', () => { if (ask('Reset tasks, Card Gallery AND setup lists to factory defaults?')) replaceDB({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {}, gallery: [] }); }, 'danger'));
   const g2 = (a, b) => h('div', { class: 'grid', style: { marginBottom: '16px' } }, a, b);
   return h('div', null,
     g2(h('div', { class: 'c6' }, card('Status list', 'Icon + name · the icon is suggested from the name · reorder with arrows', statuses)), h('div', { class: 'c6' }, card('Kanban categories', 'Board columns, left → right', kanban))),
@@ -3506,6 +3587,7 @@ Views.guide = () => {
       g('2 · Create tasks', 'Dynamic tasks: one-off work with start/due dates, progress and a Kanban category.', 'Repetitive tasks: set frequency, 1st & end date — occurrences are generated for you.', 'Decision (To Do / To Decide / To Delegate / To Delete) is calculated from Importance × Urgency.'),
       g('3 · Plan', 'Tasks Schedule lists every occurrence; edit a single one without changing the series.', 'Monthly & Weekly calendars: drag tasks to reschedule, double-click a day to add.', 'Tasks Filter: combine any criteria and export the result to CSV.'),
       g('4 · Visualize', 'Dashboard: completion trend, status, priority, people, Kanban and matrix progress.', 'Decision-Making Tasks: drag tasks between quadrants.', 'Kanban: drag cards; dropping into the last column completes the task.'),
+      g('Card Gallery', 'Save an active parent card and its complete child structure as a reusable template.', 'Preview a workflow before adding an independent copy to the Kanban board.', 'Library templates stay outside all active task views and can be used repeatedly.'),
       g('5 · Gantt chart', 'Assign tasks to a project and phase (task form → Project / Phase).', 'Drag bars to move, drag edges to resize. Weekends, holidays and today are highlighted.', 'Status colors follow progress, dates and priority automatically.'),
       g('Shortcuts', h('span', null, h('kbd', null, '⌘/Ctrl'), ' + ', h('kbd', null, 'K'), '  search & jump'), h('span', null, h('kbd', null, 'N'), '  new task'), h('span', null, h('kbd', null, '⌘/Ctrl'), ' + ', h('kbd', null, 'Z'), '  undo last change'), h('span', null, h('kbd', null, 'Esc'), '  close panels'))));
 };
@@ -3514,7 +3596,7 @@ Views.guide = () => {
 const TITLES = {
   dashboard: ['Dashboard', 'Your productivity at a glance'], monthly: ['Monthly Calendar', 'Plan the whole month'], weekly: ['Weekly Calendar', 'Seven days, one view'],
   variable: ['Dynamic Tasks', 'One-off tasks · edit inline like a spreadsheet'], recurring: ['Repetitive Tasks', 'Set it once — occurrences are generated automatically'], schedule: ['Tasks Schedule', 'Every occurrence and task in one list'], filter: ['Tasks Filter', 'Find exactly what you need'],
-  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gantt: ['Gantt Chart', 'Project timeline'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
+  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gallery: ['Card Gallery', 'Reusable workflows · your toolbox outside active work'], gantt: ['Gantt Chart', 'Project timeline'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
 };
 const App = {
   cur: null,
@@ -3532,7 +3614,7 @@ const App = {
   },
   updateNav() {
     const od = items().filter(isOverdue).length;
-    $$('.nav .cnt').forEach(c => { const r = c.dataset.r; const v = r === 'variable' ? DB.tasks.length : r === 'recurring' ? DB.recurring.length : r === 'dashboard' ? od : null; c.textContent = v ?? ''; c.style.display = v ? '' : 'none'; c.classList.toggle('hot', r === 'dashboard'); c.title = r === 'dashboard' ? od + ' overdue' : ''; });
+    $$('.nav .cnt').forEach(c => { const r = c.dataset.r; const v = r === 'variable' ? DB.tasks.length : r === 'recurring' ? DB.recurring.length : r === 'gallery' ? (DB.gallery || []).length : r === 'dashboard' ? od : null; c.textContent = v ?? ''; c.style.display = v ? '' : 'none'; c.classList.toggle('hot', r === 'dashboard'); c.title = r === 'dashboard' ? od + ' overdue' : ''; });
     const b = $('#bellDot'); if (b) { const n = od + items().filter(i => i.date === D.today() && !i.done).length; b.textContent = n; b.style.display = n ? '' : 'none'; }
   },
   boot() {
