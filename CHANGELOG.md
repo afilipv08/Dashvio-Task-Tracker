@@ -1,5 +1,11 @@
 # Dashivo TaskFlow — Change History
 
+## 1.2.0 — 2026-12-17
+
+- Standard vizual Dashivo: logo fin în meniu, meniu îngust, iconițe mici, fără texte tăiate, favicon propriu și doar numele aplicației în tab (`standard.css`).
+- Redo button next to Undo (Ctrl/⌘+Y or Ctrl/⌘+Shift+Z).
+- The search bar was removed from the top bar (Ctrl/⌘+K still works).
+
 ## 1.1.0 — 2026-12-16
 
 ### Added

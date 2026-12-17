@@ -162,7 +162,7 @@ function demoData() {
 }
 
 /* ============ store ============ */
-let DB, undoStack = [], cache = null;
+let DB, undoStack = [], redoStack = [], cache = null;
 function loadDB() {
   try { const raw = localStorage.getItem(Users.key()); if (raw) { DB = JSON.parse(raw); } } catch (e) { }
   if (!DB || !DB.settings) DB = demoData();
@@ -183,15 +183,20 @@ function loadDB() {
 const persist = debounce(() => { try { localStorage.setItem(Users.key(), JSON.stringify(DB)); } catch (e) { console.warn('Save failed', e); } }, 250);
 function mutate(fn, opts = {}) {
   undoStack.push(JSON.stringify(DB)); if (undoStack.length > 40) undoStack.shift();
+  redoStack.length = 0;
   fn(DB); syncParents(DB); cache = null; persist();
   if (opts.render !== false) App.render();
   if (opts.toast) toast(opts.toast, true);
 }
 function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
-  DB = JSON.parse(undoStack.pop()); cache = null; persist(); App.render(); toast('Undone');
+  redoStack.push(JSON.stringify(DB)); DB = JSON.parse(undoStack.pop()); cache = null; persist(); App.render(); toast('Undone');
 }
-function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; cache = null; persist(); App.render(); }
+function redo() {
+  if (!redoStack.length) return toast('Nothing to redo');
+  undoStack.push(JSON.stringify(DB)); DB = JSON.parse(redoStack.pop()); cache = null; persist(); App.render(); toast('Redone');
+}
+function replaceDB(obj) { redoStack.length = 0; undoStack.push(JSON.stringify(DB)); DB = obj; cache = null; persist(); App.render(); }
 
 /* ============ derived data ============ */
 const S = () => DB.settings;
@@ -351,4 +356,4 @@ function itemRows(list) {
 }
 
 /* accounts + backup (see shell.js) */
-const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }), reset() { undoStack.length = 0; cache = null; } };
+const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }), reset() { undoStack.length = 0; redoStack.length = 0; cache = null; } };
