@@ -4,8 +4,8 @@ from pathlib import Path
 import base64
 root = Path(__file__).parent
 src = root / "src"
-css = (src / "styles.css").read_text() + (src / "themes.css").read_text() + (src / "shell.css").read_text() + (src / "mobile.css").read_text()
-js = "\n".join((src / f).read_text() for f in ["core.js", "ui.js", "coltable.js", "csvio.js", "i18n_data.js", "i18n_brand.js", "i18n_tasks2.js", "i18n.js", "themes.js", "shell.js", "mobile.js", "checklist.js", "views1.js", "views2.js", "library.js", "views3.js", "tour.js"])
+css = (src / "styles.css").read_text() + (src / "themes.css").read_text() + (src / "shell.css").read_text() + (src / "mobile.css").read_text() + (src / "gallery.css").read_text() + (src / "standard.css").read_text()
+js = "\n".join((src / f).read_text() for f in ["core.js", "ui.js", "coltable.js", "csvio.js", "i18n_data.js", "i18n_brand.js", "i18n_tasks2.js", "i18n.js", "themes.js", "shell.js", "mobile.js", "checklist.js", "views1.js", "views2.js", "library.js", "views3.js", "gallery.js", "tour.js"])
 def b64(p, mime):
     return f"data:{mime};base64," + base64.b64encode((root / "assets" / p).read_bytes()).decode()
 logo_src = b64("logo.png", "image/png")
@@ -20,8 +20,8 @@ html = f"""<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TaskFlow">
 <link rel="apple-touch-icon" href="{mark_src}">
-<title>Dashivo TaskFlow</title>
-<link rel="icon" type="image/png" href="{mark_src}">
+<title>TaskFlow</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiNjODAwMGEiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMyAyMGw1IDUgOS0xME0xMyA0Mmw1IDUgOS0xME0zNiAyMWgxNk0zNiA0M2gxNiIvPjwvZz48L3N2Zz4=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap">
 <style>

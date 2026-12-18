@@ -189,7 +189,7 @@ const App = {
     view.replaceChildren(node); $$('[data-keep]', view).forEach(e => { const k = keep[e.dataset.keep]; if (k && this._lastRoute === r) { e.scrollLeft = k[0]; e.scrollTop = k[1]; } });
     if (this._lastRoute === r) scrollTo(0, y); else scrollTo(0, 0);
     this._lastRoute = r; const t = TITLES[r];
-    $('.ttl h1').textContent = t[0]; $('.ttl p').textContent = t[1]; document.title = tr(t[0]) + ' · Dashivo TaskFlow';
+    $('.ttl h1').textContent = t[0]; $('.ttl p').textContent = t[1]; document.title = 'TaskFlow';
     $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r)); this.updateNav();
   },
   updateNav() {
@@ -202,7 +202,7 @@ const App = {
     const groups = []; NAV.forEach(n => { let g = groups.find(x => x[0] === n[3]); if (!g) groups.push(g = [n[3], []]); g[1].push(n); });
     $('#side').append(h('div', { class: 'brand' }, h('div', { class: 'brand-logo' }, brandImg()), h('div', { class: 'brand-app' }, 'TASKFLOW')),
       h('nav', { class: 'nav' }, groups.map(([g, ns]) => [h('div', { class: 'nav-g' }, g), ns.map(n => h('a', { href: '#/' + n[0], 'data-r': n[0], onclick: e => { e.preventDefault(); App.go(n[0]); }, html: svgIcon(n[2]) + '<span>' + n[1] + '</span>' }, h('span', { class: 'cnt', 'data-r': n[0] })))])),
-      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.2'));
+      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.3'));
     const pop = h('div', { class: 'pop', id: 'bellPop' }), langPop = h('div', { class: 'pop', id: 'langPop', style: { width: '280px' } }), themePop = h('div', { class: 'pop', id: 'themePop', style: { width: '320px' } });
     $('#top').append(h('button', { class: 'ico-btn burger', title: 'Show / hide menu', onclick: toggleSide, html: svgIcon('menu') }), h('div', { class: 'ttl' }, h('h1'), h('p')), userSwitcher(),
       h('div', { class: 'search', onclick: openPalette }, icon('search', 16), 'Search or jump to…', h('kbd', null, '⌘K')),
@@ -210,6 +210,7 @@ const App = {
       h('div', { style: { position: 'relative' } }, h('button', { class: 'ico-btn lang-btn', id: 'langBtn', title: 'Language', onclick: e => { e.stopPropagation(); pop.classList.remove('on'); themePop.classList.remove('on'); langMenu(langPop); } }), langPop),
       h('button', { class: 'ico-btn', title: 'Take the interactive tour', onclick: () => Tour.start(), html: svgIcon('help') }),
       h('button', { class: 'ico-btn', title: 'Undo (Ctrl/⌘+Z)', onclick: undo, html: svgIcon('undo') }),
+      h('button', { class: 'ico-btn', title: 'Redo (Ctrl/⌘+Y)', onclick: redo, html: svgIcon('redo') }),
       h('div', { style: { position: 'relative' } }, h('button', { class: 'ico-btn', title: 'Reminders', onclick: e => { e.stopPropagation(); langPop.classList.remove('on'); themePop.classList.remove('on'); this.bell(pop); }, html: svgIcon('bell') + '<span class="dot" id="bellDot"></span>' }), pop),
       btn('New task', 'plus', () => newTask(), 'pri hide-s'));
     addEventListener('hashchange', () => { this.cur = null; $('#side').classList.remove('on'); this.render(); });
@@ -219,7 +220,8 @@ const App = {
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
       else if (e.key === 'Escape') { closeDrawer(); closePalette(); pop.classList.remove('on'); $$('.emoji-pop').forEach(x => x.remove()); }
-      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); }
       else if (e.key.toLowerCase() === 'n' && !typing && !e.metaKey && !e.ctrlKey && !$('#drawer').classList.contains('on')) { e.preventDefault(); newTask(); }
     });
     langBtnUpdate(); initPhone(); this.render(); I18N.apply(); I18N.observe(); Tour.maybeStart();
