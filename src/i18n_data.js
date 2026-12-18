@@ -39,7 +39,7 @@ const I18N_ROWS = [
   ['Customize lists, calendar and data', 'Listen, Kalender und Daten anpassen', 'Personnalisez les listes, le calendrier et les données', 'Personaliza listas, calendario y datos', 'Personalizza elenchi, calendario e dati', 'Personalizează listele, calendarul și datele'],
   ['Get started in five minutes', 'In fünf Minuten startklar', 'Prenez en main l’outil en cinq minutes', 'Empieza en cinco minutos', 'Inizia in cinque minuti', 'Începe în cinci minute'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1'],
+  ['DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2'],
   ['DIGITAL SOLUTIONS · v1.0', 'DIGITALE LÖSUNGEN · v1.0', 'SOLUTIONS NUMÉRIQUES · v1.0', 'SOLUCIONES DIGITALES · v1.0', 'SOLUZIONI DIGITALI · v1.0', 'SOLUȚII DIGITALE · v1.0'],
   ['DIGITAL SOLUTIONS', 'DIGITALE LÖSUNGEN', 'SOLUTIONS NUMÉRIQUES', 'SOLUCIONES DIGITALES', 'SOLUZIONI DIGITALI', 'SOLUȚII DIGITALE'],
   ['Search or jump to…', 'Suchen oder springen zu…', 'Rechercher ou aller à…', 'Buscar o ir a…', 'Cerca o vai a…', 'Caută sau mergi la…'],

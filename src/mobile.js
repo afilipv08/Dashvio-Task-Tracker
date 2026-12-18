@@ -58,13 +58,17 @@ addEventListener('visibilitychange', () => activeDrag?.end());
 addEventListener('blur', () => activeDrag?.end());
 
 /* which card the pointer is above, so a card can be placed at an exact position */
-function cardBefore(zone, y, key) {
-  return $$('.kcard[data-key]', zone).find(c => { const r = c.getBoundingClientRect(); return c.dataset.key !== key && y < r.top + r.height / 2; }) || null;
+function cardBefore(zone, y, key, x) {
+  const cs = $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key);
+  const wraps = cs.length > 1 && cs.some(c => Math.abs(c.getBoundingClientRect().left - cs[0].getBoundingClientRect().left) > 8);   // several cards per row?
+  if (x == null || !wraps) return cs.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+  /* vertical layout: cards sit in rows, so go by row first and then by side */
+  return cs.find(c => { const r = c.getBoundingClientRect(); return y < r.top || (y < r.bottom && x < r.left + r.width / 2); }) || null;
 }
-function markSlot(zone, y, key) {
+function markSlot(zone, y, key, x) {
   clearSlot();
   if (!zone) return;
-  const next = cardBefore(zone, y, key);
+  const next = cardBefore(zone, y, key, x);
   if (next) next.classList.add('ins-before');
   else $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key).pop()?.classList.add('ins-after');
 }
@@ -130,7 +134,7 @@ function touchDrag(el, payload) {
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!me.live) return;
       ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over'); clearSlot();
-      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y); }
+      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y, x); }
     };
     activeDrag = me;
     if (!grip) timer = setTimeout(start, 250);   // press and hold anywhere on the card

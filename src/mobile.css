@@ -13,7 +13,7 @@
   .kb-views.m-only{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:13px;background:var(--panel)}
   .kb-views button{border:0;border-radius:10px;background:none;min-height:40px;font-weight:700;color:var(--muted)}
   .kb-views button.on{background:var(--accent-soft);color:var(--accent)}
-  .kb.all{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
+  .kb.all{grid-auto-flow:row;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
   .kb.all .kcol{padding:6px;gap:5px;height:max(150px,calc((100dvh - 250px)/4));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
   .kb.all .kcol h4{position:sticky;top:-6px;z-index:2;background:var(--panel);margin:-6px -6px 0;padding:4px 6px;min-height:30px;gap:5px;font-size:9.5px;letter-spacing:.04em;flex:none}
   .kb.all .kcol h4 .fold,.kb.all .kcol h4 .add{display:none}
@@ -22,7 +22,7 @@
   .kb.all .kcol>.dim{padding:8px 0!important}
   .kcard.mini{flex:none;flex-direction:row;align-items:center;gap:4px;padding:4px 4px 4px 8px;border-radius:9px;min-height:38px}
   .kcard.mini .grip{display:grid;width:28px;height:34px;margin:-3px 0 -3px -6px;font-size:18px;flex:none}
-  .kb-views[data-view="all"] ~ .kb-tools button{display:none}
+  .kb-views[data-view="all"] ~ .kb-tools button,.kb-views[data-view="all"] ~ .kb-tools>.up:first-child,.kb-views[data-view="all"] ~ .kb-tools .seg{display:none}
   .kcard.mini .tt{flex:1;text-align:left;font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .drag-ghost.mini{box-shadow:var(--shadow)}
 }
@@ -118,7 +118,14 @@
   .mx>div:not(.quad){display:none}
 
   /* columns stack, so every column header fits on a small screen */
-  .kb{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important;overflow:visible;gap:8px}
+  .kb:not(.horz):not(.all){grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important;overflow:visible;gap:8px}
+  .kb.horz{gap:10px;grid-auto-columns:82vw;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .kb.horz .kcol{scroll-snap-align:start}
+  .kb.vert .kcol{grid-template-columns:minmax(0,1fr)}
+  .seg button{min-height:40px;padding:6px 14px}
+  .kb-orient{width:100%}.kb-orient button{flex:1;justify-content:center}
+  .lib-grid{grid-template-columns:minmax(0,1fr)}.lib-bar .in{max-width:none;flex:1 1 100%}
+  .lib-node{margin-left:calc(var(--d,0)*10px)}
   .kcol{min-height:0;padding:10px}
   .kcol h4{min-height:36px}
   .kcard .move{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700}

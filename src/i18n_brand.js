@@ -27,7 +27,7 @@ I18N_ROWS.push(
   ['Backup exported', 'Sicherung exportiert', 'Sauvegarde exportée', 'Copia exportada', 'Backup esportato', 'Copie exportată'],
   ['Backup imported', 'Sicherung importiert', 'Sauvegarde importée', 'Copia importada', 'Backup importato', 'Copie importată'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1']
+  ['DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2']
 );
 I18N_PATS.push(
   [/^Account created: (.+)$/, ['Konto erstellt: $1', 'Compte créé : $1', 'Cuenta creada: $1', 'Account creato: $1', 'Cont creat: $1']]

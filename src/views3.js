@@ -176,7 +176,7 @@ Views.guide = () => {
 const TITLES = {
   dashboard: ['Dashboard', 'Your productivity at a glance'], monthly: ['Monthly Calendar', 'Plan the whole month'], weekly: ['Weekly Calendar', 'Seven days, one view'],
   variable: ['Dynamic Tasks', 'One-off tasks · edit inline like a spreadsheet'], recurring: ['Repetitive Tasks', 'Set it once — occurrences are generated automatically'], schedule: ['Tasks Schedule', 'Every occurrence and task in one list'], filter: ['Tasks Filter', 'Find exactly what you need'],
-  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gantt: ['Gantt Chart', 'Project timeline'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
+  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gantt: ['Gantt Chart', 'Project timeline'], library: ['Card Library', 'Reusable cards and workflows — kept apart from your board'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
 };
 const App = {
   cur: null,
@@ -202,7 +202,7 @@ const App = {
     const groups = []; NAV.forEach(n => { let g = groups.find(x => x[0] === n[3]); if (!g) groups.push(g = [n[3], []]); g[1].push(n); });
     $('#side').append(h('div', { class: 'brand' }, h('div', { class: 'brand-logo' }, brandImg()), h('div', { class: 'brand-app' }, 'TASKFLOW')),
       h('nav', { class: 'nav' }, groups.map(([g, ns]) => [h('div', { class: 'nav-g' }, g), ns.map(n => h('a', { href: '#/' + n[0], 'data-r': n[0], onclick: e => { e.preventDefault(); App.go(n[0]); }, html: svgIcon(n[2]) + '<span>' + n[1] + '</span>' }, h('span', { class: 'cnt', 'data-r': n[0] })))])),
-      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.1'));
+      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.2'));
     const pop = h('div', { class: 'pop', id: 'bellPop' }), langPop = h('div', { class: 'pop', id: 'langPop', style: { width: '280px' } }), themePop = h('div', { class: 'pop', id: 'themePop', style: { width: '320px' } });
     $('#top').append(h('button', { class: 'ico-btn burger', title: 'Show / hide menu', onclick: toggleSide, html: svgIcon('menu') }), h('div', { class: 'ttl' }, h('h1'), h('p')), userSwitcher(),
       h('div', { class: 'search', onclick: openPalette }, icon('search', 16), 'Search or jump to…', h('kbd', null, '⌘K')),

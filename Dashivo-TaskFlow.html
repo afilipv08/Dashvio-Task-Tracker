@@ -394,6 +394,41 @@ td .ta-auto{padding:6px 8px}
 tr.grp td{padding:0;background:var(--surf2);border-bottom:1px solid var(--line2)}
 .grp-in{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;position:sticky;left:0;width:max-content;font-weight:700}
 .grp-sw{width:12px;height:12px;border-radius:4px;background:var(--gc);display:inline-block}
+
+/* Kanban orientation */
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.seg button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;background:none;padding:6px 11px;font:700 12.5px var(--head);color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
+.kb.vert{display:flex;flex-direction:column;align-items:stretch;overflow:visible;gap:12px}
+.kb.vert .kcol{min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:10px}
+.kb.vert .kcol>h4,.kb.vert .kcol>.dim{grid-column:1/-1}
+.kb.vert .kcol>.dim{padding:12px 0!important}
+.kcard .lib-save{background:none;border:0;color:var(--muted);cursor:pointer;padding:3px;border-radius:7px;display:inline-grid;place-items:center}
+.kcard .lib-save:hover{color:var(--accent);background:var(--accent-soft)}
+/* Card Library */
+.lib-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.lib-bar .in{max-width:280px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.lib-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.15s}
+.lib-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.lib-card h3{margin:0;font:800 15px var(--head)}
+.lib-card .nt{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lib-card .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.lib-card .acts{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.lib-card .acts .btn{flex:1;justify-content:center}
+.lib-tree{display:flex;flex-direction:column;gap:8px}
+.lib-node{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2,var(--panel));margin-left:calc(var(--d,0)*18px)}
+.lib-node b{font-size:13.5px}
+.lib-node .ds{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:pre-wrap}
+.lib-node .st{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-top:4px}
+.lib-node .st i{width:13px;height:13px;border:1.5px solid var(--muted);border-radius:4px;flex:none;margin-top:2px}
+.lib-ed .lib-node{display:flex;flex-direction:column;gap:8px}
+.lib-ed .hd{display:flex;gap:6px;align-items:center}
+.lib-ed .hd .in{flex:1;min-width:0}
+.kb.vert .kcol.shut h4{flex-direction:row}
+.kb.vert .kcol.shut h4 .cn{writing-mode:horizontal-tb}
+.kb.vert .kcol.shut{padding:12px}
+.kb.vert .kcol.shut .add{display:inline-flex}
 .brand-logo .logo-white,.logo-white{display:none}
 .theme-btn{width:40px}
 .th-prev{display:grid;grid-template-columns:14px 1fr;width:70px;height:46px;border-radius:9px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(128,128,128,.35)}
@@ -536,7 +571,7 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .kb-views.m-only{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:13px;background:var(--panel)}
   .kb-views button{border:0;border-radius:10px;background:none;min-height:40px;font-weight:700;color:var(--muted)}
   .kb-views button.on{background:var(--accent-soft);color:var(--accent)}
-  .kb.all{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
+  .kb.all{grid-auto-flow:row;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
   .kb.all .kcol{padding:6px;gap:5px;height:max(150px,calc((100dvh - 250px)/4));overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
   .kb.all .kcol h4{position:sticky;top:-6px;z-index:2;background:var(--panel);margin:-6px -6px 0;padding:4px 6px;min-height:30px;gap:5px;font-size:9.5px;letter-spacing:.04em;flex:none}
   .kb.all .kcol h4 .fold,.kb.all .kcol h4 .add{display:none}
@@ -545,7 +580,7 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .kb.all .kcol>.dim{padding:8px 0!important}
   .kcard.mini{flex:none;flex-direction:row;align-items:center;gap:4px;padding:4px 4px 4px 8px;border-radius:9px;min-height:38px}
   .kcard.mini .grip{display:grid;width:28px;height:34px;margin:-3px 0 -3px -6px;font-size:18px;flex:none}
-  .kb-views[data-view="all"] ~ .kb-tools button{display:none}
+  .kb-views[data-view="all"] ~ .kb-tools button,.kb-views[data-view="all"] ~ .kb-tools>.up:first-child,.kb-views[data-view="all"] ~ .kb-tools .seg{display:none}
   .kcard.mini .tt{flex:1;text-align:left;font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .drag-ghost.mini{box-shadow:var(--shadow)}
 }
@@ -641,7 +676,14 @@ html[data-theme=dashivo] .g-dy.off,html[data-theme=cream] .g-dy.off{color:var(--
   .mx>div:not(.quad){display:none}
 
   /* columns stack, so every column header fits on a small screen */
-  .kb{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important;overflow:visible;gap:8px}
+  .kb:not(.horz):not(.all){grid-auto-flow:row;grid-template-columns:minmax(0,1fr)!important;overflow:visible;gap:8px}
+  .kb.horz{gap:10px;grid-auto-columns:82vw;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .kb.horz .kcol{scroll-snap-align:start}
+  .kb.vert .kcol{grid-template-columns:minmax(0,1fr)}
+  .seg button{min-height:40px;padding:6px 14px}
+  .kb-orient{width:100%}.kb-orient button{flex:1;justify-content:center}
+  .lib-grid{grid-template-columns:minmax(0,1fr)}.lib-bar .in{max-width:none;flex:1 1 100%}
+  .lib-node{margin-left:calc(var(--d,0)*10px)}
   .kcol{min-height:0;padding:10px}
   .kcol h4{min-height:36px}
   .kcard .move{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700}
@@ -864,7 +906,7 @@ function loadDB() {
   DB.settings.statuses.forEach(st => { if (OLD[st.n]) st.n = OLD[st.n]; });
   (DB.tasks || []).forEach(t => { if (OLD[t.status]) t.status = OLD[t.status]; });
   DB.settings.statuses.forEach(st => { if (!STATUS_ICONS[st.e]) { st.e = suggestIcon(st.n) || 'dot'; st.auto = true; } });
-  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {};
+  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {}; DB.library ||= [];
   DB.settings.cols ||= {};
   DB.tasks.forEach(t => { t.category ??= ''; t.parent ??= ''; });
   DB.recurring.forEach(r => { r.category ??= ''; });
@@ -881,7 +923,7 @@ function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
   DB = JSON.parse(undoStack.pop()); cache = null; persist(); App.render(); toast('Undone');
 }
-function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; cache = null; persist(); App.render(); }
+function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; DB.library ||= []; cache = null; persist(); App.render(); }
 
 /* ============ derived data ============ */
 const S = () => DB.settings;
@@ -1041,7 +1083,7 @@ function itemRows(list) {
 }
 
 /* accounts + backup (see shell.js) */
-const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }), reset() { undoStack.length = 0; cache = null; } };
+const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {}, library: [] }), reset() { undoStack.length = 0; cache = null; } };
 
 'use strict';
 /* ============ icons ============ */
@@ -1060,6 +1102,9 @@ const ICONS = {
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
   book: '<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5A2.5 2.5 0 016.5 19H20"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  lib: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V4a1 1 0 011-1h11a2 2 0 012 2v12a1 1 0 01-1 1h-2M7 11h6M7 15h4"/>',
+  'kb-h': '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+  'kb-v': '<rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="11" height="5" rx="1.5"/><rect x="4" y="17" width="7" height="4" rx="1.5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -1255,7 +1300,7 @@ function taskForm(item, def) {
   const parentName = (DB.tasks.find(x => x.id === t.parent) || {}).name;
   openDrawer({
     title: isNew ? (t.parent ? 'New subtask' : 'New task') : 'Edit task', sub: parentName ? 'Subtask of ' + parentName : isNew ? 'Dynamic task' : (item.done ? 'Completed' : 'Due ' + D.fmt(item.date)), body,
-    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
+    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('Save to library', 'lib', () => { closeDrawer(); saveToLibrary(src.id); }, 'ghost'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
   });
 }
 function recurringForm(item, def) {
@@ -1322,9 +1367,9 @@ function makeDraggable(el, payload) {
 }
 function makeDropZone(el, onDrop) {
   el.classList.add('dnd-zone'); el._drop = onDrop;
-  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key); });
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key, e.clientX); });
   el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) { el.classList.remove('over'); clearSlot(); } });
-  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY); });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY, e.clientX); });
 }
 const itemByKey = k => items().find(i => i.key === k);
 
@@ -1332,7 +1377,7 @@ const itemByKey = k => items().find(i => i.key === k);
 const NAV = [
   ['dashboard', 'Dashboard', 'grid', 'DASHBOARD'], ['monthly', 'Monthly Calendar', 'cal', 'DASHBOARD'], ['weekly', 'Weekly Calendar', 'week', 'DASHBOARD'],
   ['variable', 'Dynamic Tasks', 'check', 'TASK CREATION'], ['recurring', 'Repetitive Tasks', 'repeat', 'TASK CREATION'], ['schedule', 'Tasks Schedule', 'sched', 'TASK CREATION'], ['filter', 'Tasks Filter', 'filter', 'TASK CREATION'],
-  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
+  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['library', 'Card Library', 'lib', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
   ['setup', 'Setup', 'cog', 'SETUP'], ['guide', 'Guide', 'book', 'SETUP']
 ];
 function openPalette() {
@@ -1579,7 +1624,7 @@ const I18N_ROWS = [
   ['Customize lists, calendar and data', 'Listen, Kalender und Daten anpassen', 'Personnalisez les listes, le calendrier et les données', 'Personaliza listas, calendario y datos', 'Personalizza elenchi, calendario e dati', 'Personalizează listele, calendarul și datele'],
   ['Get started in five minutes', 'In fünf Minuten startklar', 'Prenez en main l’outil en cinq minutes', 'Empieza en cinco minutos', 'Inizia in cinque minuti', 'Începe în cinci minute'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1'],
+  ['DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2'],
   ['DIGITAL SOLUTIONS · v1.0', 'DIGITALE LÖSUNGEN · v1.0', 'SOLUTIONS NUMÉRIQUES · v1.0', 'SOLUCIONES DIGITALES · v1.0', 'SOLUZIONI DIGITALI · v1.0', 'SOLUȚII DIGITALE · v1.0'],
   ['DIGITAL SOLUTIONS', 'DIGITALE LÖSUNGEN', 'SOLUTIONS NUMÉRIQUES', 'SOLUCIONES DIGITALES', 'SOLUZIONI DIGITALI', 'SOLUȚII DIGITALE'],
   ['Search or jump to…', 'Suchen oder springen zu…', 'Rechercher ou aller à…', 'Buscar o ir a…', 'Cerca o vai a…', 'Caută sau mergi la…'],
@@ -2161,7 +2206,7 @@ I18N_ROWS.push(
   ['Backup exported', 'Sicherung exportiert', 'Sauvegarde exportée', 'Copia exportada', 'Backup esportato', 'Copie exportată'],
   ['Backup imported', 'Sicherung importiert', 'Sauvegarde importée', 'Copia importada', 'Backup importato', 'Copie importată'],
   ['DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO', 'DASHIVO'],
-  ['DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1', 'DRIVE PROGRESS · v1.1']
+  ['DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2', 'DRIVE PROGRESS · v1.2']
 );
 I18N_PATS.push(
   [/^Account created: (.+)$/, ['Konto erstellt: $1', 'Compte créé : $1', 'Cuenta creada: $1', 'Account creato: $1', 'Cont creat: $1']]
@@ -2170,6 +2215,37 @@ I18N_PATS.push(
 'use strict';
 /* Dynamic/Repetitive Tasks upgrade strings · English → [de, fr, es, it, ro] */
 I18N_ROWS.push(
+  ['Card Library', 'Kartenbibliothek', 'Bibliothèque de cartes', 'Biblioteca de tarjetas', 'Libreria di schede', 'Bibliotecă de carduri'],
+  ['Reusable cards and workflows — kept apart from your board', 'Wiederverwendbare Karten und Abläufe – getrennt von deinem Board', 'Cartes et workflows réutilisables — séparés de votre tableau', 'Tarjetas y flujos reutilizables, separados de tu tablero', 'Schede e flussi riutilizzabili, separati dalla tua bacheca', 'Carduri și fluxuri reutilizabile — separate de tablă'],
+  ['Layout', 'Layout', 'Disposition', 'Diseño', 'Layout', 'Aspect'],
+  ['Horizontal', 'Horizontal', 'Horizontal', 'Horizontal', 'Orizzontale', 'Orizontal'],
+  ['Vertical', 'Vertikal', 'Vertical', 'Vertical', 'Verticale', 'Vertical'],
+  ['Save to library', 'In Bibliothek speichern', 'Enregistrer dans la bibliothèque', 'Guardar en la biblioteca', 'Salva nella libreria', 'Salvează în bibliotecă'],
+  ['Saved to library', 'In Bibliothek gespeichert', 'Enregistré dans la bibliothèque', 'Guardado en la biblioteca', 'Salvato nella libreria', 'Salvat în bibliotecă'],
+  ['New library card', 'Neue Bibliothekskarte', 'Nouvelle carte de bibliothèque', 'Nueva tarjeta de biblioteca', 'Nuova scheda libreria', 'Card nou în bibliotecă'],
+  ['Edit library card', 'Bibliothekskarte bearbeiten', 'Modifier la carte de bibliothèque', 'Editar tarjeta de biblioteca', 'Modifica scheda libreria', 'Editează cardul din bibliotecă'],
+  ['Library card saved', 'Bibliothekskarte gespeichert', 'Carte de bibliothèque enregistrée', 'Tarjeta de biblioteca guardada', 'Scheda libreria salvata', 'Card salvat în bibliotecă'],
+  ['Library card', 'Bibliothekskarte', 'Carte de bibliothèque', 'Tarjeta de biblioteca', 'Scheda libreria', 'Card din bibliotecă'],
+  ['Duplicate / Add to Board', 'Duplizieren / Zum Board hinzufügen', 'Dupliquer / Ajouter au tableau', 'Duplicar / Añadir al tablero', 'Duplica / Aggiungi alla bacheca', 'Duplică / Adaugă pe tablă'],
+  ['Add to Board', 'Zum Board hinzufügen', 'Ajouter au tableau', 'Añadir al tablero', 'Aggiungi alla bacheca', 'Adaugă pe tablă'],
+  ['Added to the board', 'Zum Board hinzugefügt', 'Ajouté au tableau', 'Añadido al tablero', 'Aggiunto alla bacheca', 'Adăugat pe tablă'],
+  ['Delete this library card and its whole structure? This cannot be undone.', 'Diese Bibliothekskarte samt Struktur löschen? Das kann nicht rückgängig gemacht werden.', 'Supprimer cette carte de bibliothèque et toute sa structure ? Action irréversible.', '¿Eliminar esta tarjeta de biblioteca y toda su estructura? No se puede deshacer.', 'Eliminare questa scheda e tutta la sua struttura? L\'azione non può essere annullata.', 'Ștergi acest card din bibliotecă și toată structura lui? Nu se poate anula.'],
+  ['Library card deleted', 'Bibliothekskarte gelöscht', 'Carte de bibliothèque supprimée', 'Tarjeta de biblioteca eliminada', 'Scheda libreria eliminata', 'Card din bibliotecă șters'],
+  ['Delete this card and its child cards?', 'Diese Karte und ihre Unterkarten löschen?', 'Supprimer cette carte et ses cartes enfants ?', '¿Eliminar esta tarjeta y sus tarjetas hijas?', 'Eliminare questa scheda e le sue schede figlie?', 'Ștergi acest card și cardurile copil?'],
+  ['Your toolbox is empty. Save a Kanban card with the library icon, or create a new library card here.', 'Deine Werkzeugkiste ist leer. Speichere eine Kanban-Karte mit dem Bibliothekssymbol oder erstelle hier eine neue Karte.', 'Votre boîte à outils est vide. Enregistrez une carte Kanban avec l\'icône bibliothèque ou créez une nouvelle carte ici.', 'Tu caja de herramientas está vacía. Guarda una tarjeta Kanban con el icono de biblioteca o crea una nueva aquí.', 'La tua cassetta degli attrezzi è vuota. Salva una scheda Kanban con l\'icona libreria o creane una nuova qui.', 'Trusa ta e goală. Salvează un card Kanban cu pictograma bibliotecii sau creează aici un card nou.'],
+  ['Nothing matches your search.', 'Keine Treffer für deine Suche.', 'Aucun résultat pour votre recherche.', 'Nada coincide con tu búsqueda.', 'Nessun risultato per la ricerca.', 'Nimic nu corespunde căutării.'],
+  ['Search the library…', 'Bibliothek durchsuchen…', 'Rechercher dans la bibliothèque…', 'Buscar en la biblioteca…', 'Cerca nella libreria…', 'Caută în bibliotecă…'],
+  ['All categories', 'Alle Kategorien', 'Toutes les catégories', 'Todas las categorías', 'Tutte le categorie', 'Toate categoriile'],
+  ['Cards in this structure', 'Karten in dieser Struktur', 'Cartes de cette structure', 'Tarjetas de esta estructura', 'Schede di questa struttura', 'Carduri din această structură'],
+  ['Add child card', 'Unterkarte hinzufügen', 'Ajouter une carte enfant', 'Añadir tarjeta hija', 'Aggiungi scheda figlia', 'Adaugă card copil'],
+  ['Hide details', 'Details ausblenden', 'Masquer les détails', 'Ocultar detalles', 'Nascondi dettagli', 'Ascunde detaliile'],
+  ['Details', 'Details', 'Détails', 'Detalles', 'Dettagli', 'Detalii'],
+  ['Note', 'Notiz', 'Note', 'Nota', 'Nota', 'Notă'],
+  ['card', 'Karte', 'carte', 'tarjeta', 'scheda', 'card'],
+  ['cards', 'Karten', 'cartes', 'tarjetas', 'schede', 'carduri'],
+  ['step', 'Schritt', 'étape', 'paso', 'passo', 'pas'],
+  ['steps', 'Schritte', 'étapes', 'pasos', 'passi', 'pași'],
+  ['Adding to the board copies this whole structure. Copies are independent of the library card and start today with unchecked checklists.', 'Beim Hinzufügen wird die ganze Struktur kopiert. Kopien sind unabhängig von der Bibliothekskarte und starten heute mit leeren Checklisten.', 'L\'ajout copie toute la structure. Les copies sont indépendantes de la carte de bibliothèque et démarrent aujourd\'hui avec des checklists vierges.', 'Al añadir se copia toda la estructura. Las copias son independientes de la tarjeta de biblioteca y empiezan hoy con listas sin marcar.', 'L\'aggiunta copia l\'intera struttura. Le copie sono indipendenti dalla scheda libreria e partono oggi con checklist non spuntate.', 'La adăugare se copiază toată structura. Copiile sunt independente de cardul din bibliotecă și încep azi, cu checklisturi nebifate.'],
   ['One by one', 'Einzeln', 'Une par une', 'Una a una', 'Una alla volta', 'Pe rând'],
   ['All columns', 'Alle Spalten', 'Toutes les colonnes', 'Todas las columnas', 'Tutte le colonne', 'Toate coloanele'],
   ['Drag to move', 'Zum Verschieben ziehen', 'Glisser pour déplacer', 'Arrastra para mover', 'Trascina per spostare', 'Trage pentru a muta'],
@@ -2572,13 +2648,17 @@ addEventListener('visibilitychange', () => activeDrag?.end());
 addEventListener('blur', () => activeDrag?.end());
 
 /* which card the pointer is above, so a card can be placed at an exact position */
-function cardBefore(zone, y, key) {
-  return $$('.kcard[data-key]', zone).find(c => { const r = c.getBoundingClientRect(); return c.dataset.key !== key && y < r.top + r.height / 2; }) || null;
+function cardBefore(zone, y, key, x) {
+  const cs = $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key);
+  const wraps = cs.length > 1 && cs.some(c => Math.abs(c.getBoundingClientRect().left - cs[0].getBoundingClientRect().left) > 8);   // several cards per row?
+  if (x == null || !wraps) return cs.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+  /* vertical layout: cards sit in rows, so go by row first and then by side */
+  return cs.find(c => { const r = c.getBoundingClientRect(); return y < r.top || (y < r.bottom && x < r.left + r.width / 2); }) || null;
 }
-function markSlot(zone, y, key) {
+function markSlot(zone, y, key, x) {
   clearSlot();
   if (!zone) return;
-  const next = cardBefore(zone, y, key);
+  const next = cardBefore(zone, y, key, x);
   if (next) next.classList.add('ins-before');
   else $$('.kcard[data-key]', zone).filter(c => c.dataset.key !== key).pop()?.classList.add('ins-after');
 }
@@ -2644,7 +2724,7 @@ function touchDrag(el, payload) {
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       if (!me.live) return;
       ghost.remove(); el.classList.remove('dnd-src'); document.body.classList.remove('dnd-on'); zone?.classList.remove('over'); clearSlot();
-      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y); }
+      if (ev?.type === 'pointerup') { swallowClick(); if (zone && moved) zone._drop(payload, y, x); }
     };
     activeDrag = me;
     if (!grip) timer = setTimeout(start, 250);   // press and hold anywhere on the card
@@ -3248,6 +3328,8 @@ function moveToColumn(i, col, before) {
   if (i.kind === 'variable') mutate(db => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } place(db); }, { toast: 'Moved to ' + col });
   else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } place(db); }, { toast: 'Moved to ' + col });
 }
+const KB_ORIENT_KEY = 'dashivo-kb-orient';
+function kbOrient() { try { const v = localStorage.getItem(KB_ORIENT_KEY); if (v === 'horz' || v === 'vert') return v; } catch (e) { } return isPhone() ? 'vert' : 'horz'; }
 Views.kanban = () => {
   const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
   f.cols ||= {}; f.lanes ||= {}; f.open_ck ||= {}; f.lane ||= '';
@@ -3263,9 +3345,10 @@ Views.kanban = () => {
     makeDraggable(c, i.key); return c;
   };
   const overview = () => isPhone() && f.view === 'all';
+  const orient = () => f.orient ||= kbOrient();
   const card_ = i => {
     const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
-      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px' } }, i.kind === 'variable' && h('button', { class: 'ico lib-save', title: 'Save to library', onclick: e => { e.stopPropagation(); saveToLibrary(i.id); } }, icon('lib', 15)), checkEl(i.done, v => toggleItem(i, v)))),
       h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
       h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
       h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
@@ -3278,9 +3361,9 @@ Views.kanban = () => {
   // on a phone every column starts folded except the first one that has cards
   const closedCols = li => {
     const first = S().kanban.find((c, k) => inCol(li, c, k).length);
-    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && c !== first));
+    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && orient() === 'vert' && c !== first));
   };
-  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : ''), dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : '') + (overview() ? '' : orient() === 'vert' ? ' vert' : ' horz'), dataset: { keep: 'kb' }, style: overview() || orient() === 'vert' ? null : { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
     S().kanban.map((col, k) => {
       const cards = inCol(li, col, k), shut = closed[k];
       const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
@@ -3289,9 +3372,9 @@ Views.kanban = () => {
           h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
           h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
         !shut && cards.map(overview() ? chip : card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
-      makeDropZone(c, (key, y) => {
+      makeDropZone(c, (key, y, x) => {
         const i = itemByKey(key); if (!i) return;
-        const before = shut ? null : cardBefore(c, y, key)?.dataset.key || null;
+        const before = shut ? null : cardBefore(c, y, key, x)?.dataset.key || null;
         if (i.kanban !== col) moveToColumn(i, col, before); else if (!shut) reorderCard(i, col, before);
       }); return c;
     }));
@@ -3325,7 +3408,12 @@ Views.kanban = () => {
     shown.forEach(i => { if (i.kind === 'variable' && i.ref.checklist?.length) f.open_ck[i.key] = !shut; });
     run();
   };
+  const orientBtns = h('div', { class: 'seg kb-orient', role: 'group' });
+  const paintOrient = () => orientBtns.replaceChildren(...[['horz', 'Horizontal', 'kb-h'], ['vert', 'Vertical', 'kb-v']].map(([v, l, ic]) =>
+    h('button', { class: orient() === v ? 'on' : '', 'aria-pressed': orient() === v, onclick: () => { if (orient() === v) return; f.orient = v; try { localStorage.setItem(KB_ORIENT_KEY, v); } catch (e) { } paintOrient(); run(); } }, icon(ic, 15), h('span', null, l))));
+  paintOrient();
   const viewTools = h('div', { class: 'row kb-tools', style: { marginBottom: '14px' } },
+    h('span', { class: 'up' }, 'Layout'), orientBtns,
     h('span', { class: 'up' }, 'Swimlanes'), selectEl([['', 'None'], ['project', 'Project'], ['category', 'Category'], ['person', 'Person']], f.lane, v => { f.lane = v; run(); }),
     btn('Expand all', 'down', () => foldAll(false), 'sm'), btn('Collapse all', 'right', () => foldAll(true), 'sm'));
   const panelHost = h('div', { style: { display: f.open ? '' : 'none', marginBottom: '16px' } }); const drawPanel = () => panelHost.replaceChildren(card('Filters', null, h('div', null, filterPanel(f, run, { hide: ['kanban', 'type'] }), h('div', { style: { marginTop: '12px' } }, btn('Reset filters', 'undo', () => { resetFilter(f); drawPanel(); run(); }, 'sm')))));
@@ -3334,6 +3422,130 @@ Views.kanban = () => {
     h('div', { class: 'row', style: { marginBottom: '16px' } }, btn('Filters', 'filter', () => { f.open = !f.open; panelHost.style.display = f.open ? '' : 'none'; }),
       h('label', { class: 'chip' + (f.recurring ? ' on' : ''), onclick: () => { f.recurring = !f.recurring; App.render(); } }, f.recurring ? '✓ ' : '', 'Include repetitive (±30 days)'), cnt, h('span', { class: 'sp' }), h('span', { class: 'muted hide-s' }, 'Drag cards between columns · moving to “' + lastKanban() + '” completes the task'), btn('Add a new task', 'plus', () => newTask(), 'pri')),
     panelHost, viewBtns, viewTools, board);
+};
+
+'use strict';
+/* ================= CARD LIBRARY =================
+   A toolbox of reusable cards and workflows. It lives in DB.library, apart from DB.tasks, so it never shows up in
+   Tasks, Kanban, Calendar or Gantt until it is duplicated onto the board.
+   Entry = { id, name, category, note, created, nodes:[{ id, parent, name, desc, notes, priority, importance, urgency, category, checklist:[{id,t,done}] }] }
+   The first node is the parent card; every other node points at its parent, so any depth is kept.                          */
+const lib = () => DB.library ||= [];
+const freshSteps = list => (list || []).map(s => ({ id: uid(), t: s.t, done: false }));
+const libStepCount = e => e.nodes.reduce((n, x) => n + (x.checklist || []).length, 0);
+
+/* a board card (and everything under it) -> library entry. The board is not touched. */
+function libEntryFromTask(id) {
+  const root = DB.tasks.find(t => t.id === id); if (!root) return null;
+  const ids = [id, ...descendantIds(id)], map = new Map(ids.map(o => [o, uid()]));
+  const nodes = ids.map(o => {
+    const t = DB.tasks.find(x => x.id === o);
+    return { id: map.get(o), parent: o === id ? '' : map.get(t.parent) || '', name: t.name || '', desc: t.desc || '', notes: t.notes || '', priority: t.priority || 'Medium',
+      importance: t.importance, urgency: t.urgency, category: t.category || '', checklist: freshSteps(t.checklist) };
+  });
+  return { id: uid(), name: root.name || '', category: root.category || '', note: '', created: D.today(), nodes };
+}
+function saveToLibrary(taskId) {
+  const e = libEntryFromTask(taskId); if (!e) return;
+  mutate(db => { (db.library ||= []).unshift(e); }, { toast: 'Saved to library', render: false }); App.updateNav?.();
+}
+
+/* library entry -> board: one action, whole structure, new ids, clean checklists, today's date, first Kanban column */
+function libAddToBoard(e) {
+  const T = D.today(), map = new Map(e.nodes.map(n => [n.id, uid()]));
+  const tasks = e.nodes.map(n => blankTask({
+    id: map.get(n.id), parent: n.parent ? map.get(n.parent) : '', name: n.name, desc: n.desc || '', notes: n.notes || '', priority: n.priority || 'Medium', person: '',
+    importance: n.importance || 'Important', urgency: n.urgency || 'Not Urgent', category: n.category || '', checklist: freshSteps(n.checklist),
+    start: T, due: T, done: false, progress: 0, kanban: todoKanban()
+  }));
+  mutate(db => { db.tasks.unshift(...tasks); }, { toast: 'Added to the board' });
+}
+
+function libDelete(e) {
+  if (!ask('Delete this library card and its whole structure? This cannot be undone.')) return false;
+  mutate(db => { db.library = (db.library || []).filter(x => x.id !== e.id); }, { toast: 'Library card deleted' }); return true;
+}
+
+/* read-only preview of the full parent / child structure */
+function libDepth(e, n) { let d = 0, p = n; const seen = new Set(); while (p.parent && !seen.has(p.id)) { seen.add(p.id); p = e.nodes.find(x => x.id === p.parent) || { parent: '' }; d++; } return d; }
+function libOrdered(e) {   // parent first, children right under it
+  const out = [], add = (pid, seen = new Set()) => e.nodes.filter(n => (n.parent || '') === pid && !seen.has(n.id)).forEach(n => { seen.add(n.id); out.push(n); add(n.id, seen); });
+  add(''); e.nodes.forEach(n => { if (!out.includes(n)) out.push(n); }); return out;
+}
+function libPreview(e) {
+  const nodes = libOrdered(e);
+  const body = [
+    h('div', { class: 'row', style: { gap: '8px' } }, e.category && badge(e.category, categoryColor(e.category) || 'var(--muted)'),
+      h('span', { class: 'muted', style: { fontSize: '12.5px' } }, h('b', null, nodes.length), ' ', nodes.length === 1 ? 'card' : 'cards', ' · ', h('b', null, libStepCount(e)), ' ', libStepCount(e) === 1 ? 'step' : 'steps')),
+    e.note && h('p', { class: 'muted', style: { margin: 0, whiteSpace: 'pre-wrap' } }, e.note),
+    h('div', { class: 'lib-tree' }, nodes.map(n => h('div', { class: 'lib-node', style: { '--d': libDepth(e, n) } },
+      h('b', null, (libDepth(e, n) ? '↳ ' : '') + (n.name || '(untitled)')), n.priority && h('span', { style: { marginLeft: '8px' } }, prioBadge(n.priority)),
+      n.desc && h('div', { class: 'ds' }, n.desc),
+      (n.checklist || []).map(s => h('div', { class: 'st' }, h('i'), h('span', null, s.t)))))),
+    h('p', { class: 'muted', style: { margin: 0, fontSize: '12.5px' } }, 'Adding to the board copies this whole structure. Copies are independent of the library card and start today with unchecked checklists.')
+  ];
+  openDrawer({ title: e.name || 'Library card', sub: 'Card Library', body, footer: [
+    btn('Duplicate / Add to Board', 'copy', () => { closeDrawer(); libAddToBoard(e); }, 'pri'),
+    btn('Edit', 'edit', () => libForm(e)),
+    h('span', { class: 'sp' }), btn('', 'trash', () => { if (libDelete(e)) closeDrawer(); }, 'danger')] });
+}
+
+/* create / edit a library card */
+function libForm(entry) {
+  const isNew = !entry;
+  const e = isNew ? { id: uid(), name: '', category: '', note: '', created: D.today(), nodes: [{ id: uid(), parent: '', name: '', desc: '', notes: '', priority: 'Medium', importance: 'Important', urgency: 'Not Urgent', category: '', checklist: [] }] }
+    : JSON.parse(JSON.stringify(entry));
+  const open = new Set(isNew ? [e.nodes[0].id] : []), tree = h('div', { class: 'lib-tree lib-ed' });
+  const paint = () => {
+    tree.replaceChildren(...libOrdered(e).map(n => {
+      const root = !n.parent, det = open.has(n.id);
+      return h('div', { class: 'lib-node', style: { '--d': libDepth(e, n) } },
+        h('div', { class: 'hd' },
+          h('button', { class: 'ico', title: det ? 'Hide details' : 'Details', onclick: () => { det ? open.delete(n.id) : open.add(n.id); paint(); } }, icon(det ? 'down' : 'right', 14)),
+          inputEl('text', n.name, v => { n.name = v.trim(); if (root) e.name = n.name; }, 'in', 'input'),
+          h('button', { class: 'ico', title: 'Add child card', onclick: () => { const c = { id: uid(), parent: n.id, name: '', desc: '', notes: '', priority: n.priority || 'Medium', importance: n.importance, urgency: n.urgency, category: n.category || '', checklist: [] }; e.nodes.push(c); open.add(c.id); paint(); } }, icon('plus', 14)),
+          !root && h('button', { class: 'ico', title: 'Delete', onclick: () => {
+            const gone = new Set([n.id]); let grew = true; while (grew) { grew = false; e.nodes.forEach(x => { if (x.parent && gone.has(x.parent) && !gone.has(x.id)) { gone.add(x.id); grew = true; } }); }
+            if (gone.size > 1 && !ask('Delete this card and its child cards?')) return;
+            e.nodes = e.nodes.filter(x => !gone.has(x.id)); paint(); } }, icon('x', 14))),
+        det && field('Description', Object.assign(h('textarea', { class: 'ta', oninput: ev => n.desc = ev.target.value }), { value: n.desc || '' })),
+        det && field('Checklist', (n._ck = checklistEditor(n))));
+    }));
+  };
+  paint();
+  const save = () => {
+    e.nodes.forEach(n => n._ck?._flush());
+    e.nodes.forEach(n => { delete n._ck; (n.checklist || []).forEach(s => { s.done = false; }); });
+    e.name = (e.nodes[0].name || '').trim(); if (!e.name) return toast('Please enter a card name');
+    mutate(db => { const L = db.library ||= []; const k = L.findIndex(x => x.id === e.id); if (k >= 0) L[k] = e; else L.unshift(e); }, { toast: 'Library card saved' });
+    closeDrawer();
+  };
+  openDrawer({ title: isNew ? 'New library card' : 'Edit library card', sub: 'Card Library', body: [
+    h('div', { class: 'fgrid' }, field('Category', selectEl(S().categories.map(c => c.n), e.category || '', v => e.category = v, 'sel', '—'))),
+    field('Note', Object.assign(h('textarea', { class: 'ta', rows: 2, oninput: ev => e.note = ev.target.value }), { value: e.note || '' })),
+    field('Cards in this structure', tree)],
+    footer: [btn('Save', null, save, 'pri'), !isNew && btn('', 'trash', () => { if (libDelete(entry)) closeDrawer(); }, 'danger')] });
+}
+
+Views.library = () => {
+  const f = UI.lib ||= { q: '', category: '' }, grid = h('div', { class: 'lib-grid' }), cnt = h('span', { class: 'muted' });
+  const run = () => {
+    const q = f.q.toLowerCase().trim();
+    const li = lib().filter(e => (!f.category || e.category === f.category) && (!q || (e.name + ' ' + (e.note || '') + ' ' + e.nodes.map(n => n.name + ' ' + (n.desc || '') + ' ' + (n.checklist || []).map(s => s.t).join(' ')).join(' ')).toLowerCase().includes(q)));
+    cnt.textContent = li.length + ' / ' + lib().length;
+    grid.replaceChildren(...li.map(e => h('article', { class: 'lib-card', style: { '--c': categoryColor(e.category) || 'var(--accent)' }, onclick: () => libPreview(e) },
+      h('h3', null, e.name || '(untitled)'),
+      h('div', { class: 'meta' }, e.category && badge(e.category, categoryColor(e.category) || 'var(--muted)'), h('span', null, h('b', null, e.nodes.length), ' ', e.nodes.length === 1 ? 'card' : 'cards'), h('span', null, h('b', null, libStepCount(e)), ' ', libStepCount(e) === 1 ? 'step' : 'steps')),
+      e.note && h('div', { class: 'nt' }, e.note),
+      h('div', { class: 'acts', onclick: ev => ev.stopPropagation() },
+        btn('Add to Board', 'copy', () => libAddToBoard(e), 'sm pri'), btn('', 'edit', () => libForm(e), 'sm'), btn('', 'trash', () => libDelete(e), 'sm danger')))));
+    if (!li.length) grid.replaceChildren(h('div', { class: 'card empty', style: { gridColumn: '1/-1' } }, lib().length ? 'Nothing matches your search.' : 'Your toolbox is empty. Save a Kanban card with the library icon, or create a new library card here.'));
+  };
+  const search = inputEl('search', f.q, v => { f.q = v; run(); }, 'in', 'input'); search.placeholder = 'Search the library…';
+  run();
+  return h('div', null,
+    h('div', { class: 'lib-bar' }, search, selectEl(S().categories.map(c => c.n), f.category, v => { f.category = v; run(); }, 'sel', 'All categories'), cnt, h('span', { class: 'sp' }), btn('New library card', 'plus', () => libForm(null), 'pri')),
+    grid);
 };
 
 'use strict';
@@ -3514,7 +3726,7 @@ Views.guide = () => {
 const TITLES = {
   dashboard: ['Dashboard', 'Your productivity at a glance'], monthly: ['Monthly Calendar', 'Plan the whole month'], weekly: ['Weekly Calendar', 'Seven days, one view'],
   variable: ['Dynamic Tasks', 'One-off tasks · edit inline like a spreadsheet'], recurring: ['Repetitive Tasks', 'Set it once — occurrences are generated automatically'], schedule: ['Tasks Schedule', 'Every occurrence and task in one list'], filter: ['Tasks Filter', 'Find exactly what you need'],
-  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gantt: ['Gantt Chart', 'Project timeline'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
+  matrix: ['Decision-Making Tasks', 'Important × Urgent'], kanban: ['Kanban Board', 'Drag cards across your workflow'], gantt: ['Gantt Chart', 'Project timeline'], library: ['Card Library', 'Reusable cards and workflows — kept apart from your board'], setup: ['Setup', 'Customize lists, calendar and data'], guide: ['Guide', 'Get started in five minutes']
 };
 const App = {
   cur: null,
@@ -3540,7 +3752,7 @@ const App = {
     const groups = []; NAV.forEach(n => { let g = groups.find(x => x[0] === n[3]); if (!g) groups.push(g = [n[3], []]); g[1].push(n); });
     $('#side').append(h('div', { class: 'brand' }, h('div', { class: 'brand-logo' }, brandImg()), h('div', { class: 'brand-app' }, 'TASKFLOW')),
       h('nav', { class: 'nav' }, groups.map(([g, ns]) => [h('div', { class: 'nav-g' }, g), ns.map(n => h('a', { href: '#/' + n[0], 'data-r': n[0], onclick: e => { e.preventDefault(); App.go(n[0]); }, html: svgIcon(n[2]) + '<span>' + n[1] + '</span>' }, h('span', { class: 'cnt', 'data-r': n[0] })))])),
-      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.1'));
+      h('div', { class: 'side-foot' }, 'DASHIVO', h('br'), 'DRIVE PROGRESS · v1.2'));
     const pop = h('div', { class: 'pop', id: 'bellPop' }), langPop = h('div', { class: 'pop', id: 'langPop', style: { width: '280px' } }), themePop = h('div', { class: 'pop', id: 'themePop', style: { width: '320px' } });
     $('#top').append(h('button', { class: 'ico-btn burger', title: 'Show / hide menu', onclick: toggleSide, html: svgIcon('menu') }), h('div', { class: 'ttl' }, h('h1'), h('p')), userSwitcher(),
       h('div', { class: 'search', onclick: openPalette }, icon('search', 16), 'Search or jump to…', h('kbd', null, '⌘K')),

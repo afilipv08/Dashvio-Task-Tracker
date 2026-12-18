@@ -15,6 +15,9 @@ const ICONS = {
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
   book: '<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5A2.5 2.5 0 016.5 19H20"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  lib: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 6V4a1 1 0 011-1h11a2 2 0 012 2v12a1 1 0 01-1 1h-2M7 11h6M7 15h4"/>',
+  'kb-h': '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+  'kb-v': '<rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="11" height="5" rx="1.5"/><rect x="4" y="17" width="7" height="4" rx="1.5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
   bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -210,7 +213,7 @@ function taskForm(item, def) {
   const parentName = (DB.tasks.find(x => x.id === t.parent) || {}).name;
   openDrawer({
     title: isNew ? (t.parent ? 'New subtask' : 'New task') : 'Edit task', sub: parentName ? 'Subtask of ' + parentName : isNew ? 'Dynamic task' : (item.done ? 'Completed' : 'Due ' + D.fmt(item.date)), body,
-    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
+    footer: [btn('Save task', null, save, 'pri'), !isNew && btn('Save to library', 'lib', () => { closeDrawer(); saveToLibrary(src.id); }, 'ghost'), !isNew && btn('', 'copy', () => { mutate(db => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.name += ' (copy)'; c.done = false; c.progress = 0; db.tasks.unshift(c); }, { toast: 'Task duplicated' }); closeDrawer(); }, 'ghost'), !isNew && btn('Add subtask', 'subtask', () => { closeDrawer(); setTimeout(() => taskForm(null, { parent: src.id, project: src.project, phase: src.phase, category: src.category, person: src.person, start: src.start, due: src.due }), 260); }, 'ghost'), h('span', { class: 'sp' }), !isNew && btn('', 'trash', () => { if (hasKids && !ask('Delete this task and its subtasks?')) return; deleteItem(item); closeDrawer(); }, 'danger ghost')]
   });
 }
 function recurringForm(item, def) {
@@ -277,9 +280,9 @@ function makeDraggable(el, payload) {
 }
 function makeDropZone(el, onDrop) {
   el.classList.add('dnd-zone'); el._drop = onDrop;
-  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key); });
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); markSlot(el, e.clientY, document.querySelector('.dragging')?.dataset.key, e.clientX); });
   el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) { el.classList.remove('over'); clearSlot(); } });
-  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY); });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); clearSlot(); onDrop(e.dataTransfer.getData('text/plain'), e.clientY, e.clientX); });
 }
 const itemByKey = k => items().find(i => i.key === k);
 
@@ -287,7 +290,7 @@ const itemByKey = k => items().find(i => i.key === k);
 const NAV = [
   ['dashboard', 'Dashboard', 'grid', 'DASHBOARD'], ['monthly', 'Monthly Calendar', 'cal', 'DASHBOARD'], ['weekly', 'Weekly Calendar', 'week', 'DASHBOARD'],
   ['variable', 'Dynamic Tasks', 'check', 'TASK CREATION'], ['recurring', 'Repetitive Tasks', 'repeat', 'TASK CREATION'], ['schedule', 'Tasks Schedule', 'sched', 'TASK CREATION'], ['filter', 'Tasks Filter', 'filter', 'TASK CREATION'],
-  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
+  ['matrix', 'Decision-Making Tasks', 'matrix', 'EXTRA RESOURCES'], ['kanban', 'Kanban Board', 'kanban', 'EXTRA RESOURCES'], ['library', 'Card Library', 'lib', 'EXTRA RESOURCES'], ['gantt', 'Gantt Chart', 'gantt', 'EXTRA RESOURCES'],
   ['setup', 'Setup', 'cog', 'SETUP'], ['guide', 'Guide', 'book', 'SETUP']
 ];
 function openPalette() {

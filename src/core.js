@@ -174,7 +174,7 @@ function loadDB() {
   DB.settings.statuses.forEach(st => { if (OLD[st.n]) st.n = OLD[st.n]; });
   (DB.tasks || []).forEach(t => { if (OLD[t.status]) t.status = OLD[t.status]; });
   DB.settings.statuses.forEach(st => { if (!STATUS_ICONS[st.e]) { st.e = suggestIcon(st.n) || 'dot'; st.auto = true; } });
-  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {};
+  DB.tasks ||= []; DB.recurring ||= []; DB.overrides ||= {}; DB.library ||= [];
   DB.settings.cols ||= {};
   DB.tasks.forEach(t => { t.category ??= ''; t.parent ??= ''; });
   DB.recurring.forEach(r => { r.category ??= ''; });
@@ -191,7 +191,7 @@ function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
   DB = JSON.parse(undoStack.pop()); cache = null; persist(); App.render(); toast('Undone');
 }
-function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; cache = null; persist(); App.render(); }
+function replaceDB(obj) { undoStack.push(JSON.stringify(DB)); DB = obj; DB.library ||= []; cache = null; persist(); App.render(); }
 
 /* ============ derived data ============ */
 const S = () => DB.settings;
@@ -351,4 +351,4 @@ function itemRows(list) {
 }
 
 /* accounts + backup (see shell.js) */
-const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {} }), reset() { undoStack.length = 0; cache = null; } };
+const APP_CFG = { title: 'TaskFlow', slug: 'taskflow', required: ['settings', 'tasks'], blank: () => ({ settings: defaultSettings(), tasks: [], recurring: [], overrides: {}, library: [] }), reset() { undoStack.length = 0; cache = null; } };

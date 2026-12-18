@@ -371,6 +371,8 @@ function moveToColumn(i, col, before) {
   if (i.kind === 'variable') mutate(db => { const t = i.ref; if (col === last) { if (!t.done) setDone(t, true); } else { if (t.done) setDone(t, false); t.kanban = col; } place(db); }, { toast: 'Moved to ' + col });
   else mutate(db => { const o = db.overrides[i.ovKey] ||= {}; if (col === last) o.done = true; else { delete o.done; if (!Object.keys(o).length) delete db.overrides[i.ovKey]; } place(db); }, { toast: 'Moved to ' + col });
 }
+const KB_ORIENT_KEY = 'dashivo-kb-orient';
+function kbOrient() { try { const v = localStorage.getItem(KB_ORIENT_KEY); if (v === 'horz' || v === 'vert') return v; } catch (e) { } return isPhone() ? 'vert' : 'horz'; }
 Views.kanban = () => {
   const f = UI.kb, today = D.today(), board = h('div'), cnt = h('span', { class: 'muted' });
   f.cols ||= {}; f.lanes ||= {}; f.open_ck ||= {}; f.lane ||= '';
@@ -386,9 +388,10 @@ Views.kanban = () => {
     makeDraggable(c, i.key); return c;
   };
   const overview = () => isPhone() && f.view === 'all';
+  const orient = () => f.orient ||= kbOrient();
   const card_ = i => {
     const od = isOverdue(i), k2 = h('div', { class: 'kcard' + (i.done ? ' done' : ''), style: { '--c': taskColor(i) }, onclick: () => openItem(i), dataset: { key: i.key } },
-      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto' } }, checkEl(i.done, v => toggleItem(i, v)))),
+      h('div', { class: 'p' }, h('span', { class: 'grip', title: 'Drag to move', onclick: e => e.stopPropagation() }, '⠿'), avatar(i.person), h('span', null, i.person || 'Unassigned'), h('span', { style: { marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px' } }, i.kind === 'variable' && h('button', { class: 'ico lib-save', title: 'Save to library', onclick: e => { e.stopPropagation(); saveToLibrary(i.id); } }, icon('lib', 15)), checkEl(i.done, v => toggleItem(i, v)))),
       h('div', { class: 'tt' }, (i.kind === 'recurring' ? '↻ ' : '') + i.name), i.parentName && h('div', { class: 'ds' }, '↳ ' + i.parentName), i.desc && h('div', { class: 'ds' }, i.desc),
       h('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '8px' } }, h('div', { style: { flex: 1 } }, pbar(i.progress, i.done ? 'g' : '')), h('b', { style: { fontSize: '11.5px' } }, i.progress + '%')),
       h('div', { class: 'ft' }, badge([icon('cal', 12), D.short(i.date)], od ? 'var(--bad)' : 'var(--muted)'), badge([statusIcon(i.status, 12), i.status], statusColor(i.status)), prioBadge(i.priority), i.category && badge(i.category, categoryColor(i.category) || 'var(--muted)')),
@@ -401,9 +404,9 @@ Views.kanban = () => {
   // on a phone every column starts folded except the first one that has cards
   const closedCols = li => {
     const first = S().kanban.find((c, k) => inCol(li, c, k).length);
-    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && c !== first));
+    return S().kanban.map(c => overview() ? false : f.cols[c] ?? (isPhone() && orient() === 'vert' && c !== first));
   };
-  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : ''), dataset: { keep: 'kb' }, style: { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
+  const boardFor = (li, closed) => h('div', { class: 'kb' + (overview() ? ' all' : '') + (overview() ? '' : orient() === 'vert' ? ' vert' : ' horz'), dataset: { keep: 'kb' }, style: overview() || orient() === 'vert' ? null : { gridTemplateColumns: closed.map(x => x ? '56px' : 'minmax(272px,1fr)').join(' ') } },
     S().kanban.map((col, k) => {
       const cards = inCol(li, col, k), shut = closed[k];
       const c = h('div', { class: 'kcol' + (shut ? ' shut' : '') },
@@ -412,9 +415,9 @@ Views.kanban = () => {
           h('i', { class: 'sw', style: { background: CHART_COLORS[k % CHART_COLORS.length] } }), h('span', { class: 'cn' }, col), h('span', { class: 'n' }, cards.length),
           h('button', { class: 'btn sm ghost add', title: 'Add task here', onclick: e => { e.stopPropagation(); newTask({ kanban: col }); } }, icon('plus'))),
         !shut && cards.map(overview() ? chip : card_), !shut && !cards.length && h('div', { class: 'dim', style: { fontSize: '12px', textAlign: 'center', padding: '24px 0' } }, 'Drop cards here'));
-      makeDropZone(c, (key, y) => {
+      makeDropZone(c, (key, y, x) => {
         const i = itemByKey(key); if (!i) return;
-        const before = shut ? null : cardBefore(c, y, key)?.dataset.key || null;
+        const before = shut ? null : cardBefore(c, y, key, x)?.dataset.key || null;
         if (i.kanban !== col) moveToColumn(i, col, before); else if (!shut) reorderCard(i, col, before);
       }); return c;
     }));
@@ -448,7 +451,12 @@ Views.kanban = () => {
     shown.forEach(i => { if (i.kind === 'variable' && i.ref.checklist?.length) f.open_ck[i.key] = !shut; });
     run();
   };
+  const orientBtns = h('div', { class: 'seg kb-orient', role: 'group' });
+  const paintOrient = () => orientBtns.replaceChildren(...[['horz', 'Horizontal', 'kb-h'], ['vert', 'Vertical', 'kb-v']].map(([v, l, ic]) =>
+    h('button', { class: orient() === v ? 'on' : '', 'aria-pressed': orient() === v, onclick: () => { if (orient() === v) return; f.orient = v; try { localStorage.setItem(KB_ORIENT_KEY, v); } catch (e) { } paintOrient(); run(); } }, icon(ic, 15), h('span', null, l))));
+  paintOrient();
   const viewTools = h('div', { class: 'row kb-tools', style: { marginBottom: '14px' } },
+    h('span', { class: 'up' }, 'Layout'), orientBtns,
     h('span', { class: 'up' }, 'Swimlanes'), selectEl([['', 'None'], ['project', 'Project'], ['category', 'Category'], ['person', 'Person']], f.lane, v => { f.lane = v; run(); }),
     btn('Expand all', 'down', () => foldAll(false), 'sm'), btn('Collapse all', 'right', () => foldAll(true), 'sm'));
   const panelHost = h('div', { style: { display: f.open ? '' : 'none', marginBottom: '16px' } }); const drawPanel = () => panelHost.replaceChildren(card('Filters', null, h('div', null, filterPanel(f, run, { hide: ['kanban', 'type'] }), h('div', { style: { marginTop: '12px' } }, btn('Reset filters', 'undo', () => { resetFilter(f); drawPanel(); run(); }, 'sm')))));
